@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es" class="sin-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>Rodalba. Electricista en Castellroure</title>
+<meta name="description" content="Sube los interruptores, encuentra lo que falla y escríbeme por WhatsApp con el mensaje ya hecho.">
+<style>@font-face { font-family: Rotulo; src: url(7c7f700b.woff) format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Texto; src: url(cc2cec76.woff) format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Texto; src: url(1c63218c.woff) format("woff"); font-weight: 600 700; font-display: swap; }
+:root {
+  --amarillo: #FFC31F;      /* la furgoneta y el fondo del cable */
+  --amarillo-hondo: #F0AF00;
+  --tinta: #14181F;
+  --suave: #4B5360;
+  --noche: #08111F;
+  --pared: #28303E;         /* la pared del interruptor */
+  --plastico: #E7E7E4;      /* la tapa del cuadro */
+  --raya: #D5D8DB;
+  --rojo: #B3241B;          /* solo peligro */
+  --salir: cubic-bezier(.23, 1, .32, 1);
+  --camara: cubic-bezier(.275, .347, .14, 1);
+  --radio: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 48px; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 400 18px/1.5 Texto, "Segoe UI", Arial, sans-serif; font-feature-settings: "tnum", "lnum"; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, dl, dd, dt { margin: 0; padding: 0; }
+h2 { font: 700 clamp(34px, 4.6vw, 58px)/1.04 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.035em; text-wrap: balance; }
+img { display: block; } i { font-style: normal; } em { font-style: normal; color: var(--suave); }
+button, input { font: inherit; color: inherit; } input { font-size: max(16px, 1em); }
+button { cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.con-dedo :focus-visible:not(input) { outline: none; }
+.ancho { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.solo-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: absolute; left: 12px; top: -80px; z-index: 40; padding: 10px 16px; border-radius: var(--radio); background: #fff; color: var(--tinta); } .saltar:focus { top: 8px; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 8px 22px; border: 0; border-radius: var(--radio); font-weight: 600; line-height: 1.2; text-align: center; transition: transform 160ms var(--salir), background-color 160ms ease; }
+.boton:active { transform: scale(.97); }
+.amarillo { background: var(--amarillo); color: var(--tinta); } .amarillo:active { background: var(--amarillo-hondo); }
+.tinta { background: var(--tinta); color: #fff; } .tinta:active { background: #000; }
+.blanco { background: #fff; color: var(--tinta); } .blanco:active { background: #E4E7EB; }
+.linea-tinta { background: none; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); } .linea-tinta:active { background: #0000001a; }
+.ic { flex: none; }
+
+.franja { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 4px 16px; min-height: 48px; padding: 4px 12px 4px 20px; background: #fff; font-size: 14.5px; line-height: 1.25; }
+.franja span { display: inline-block; }
+.franja a { flex: none; color: inherit; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-weight: 600; text-decoration-color: var(--amarillo); text-decoration-thickness: 3px; text-underline-offset: .25em; }
+
+/* ---- la casa: una foto apagada y, encima, la luz de cada circuito */
+.portada { position: relative; display: flex; flex-direction: column; min-height: calc(100vh - 48px - 68px); min-height: calc(100svh - 48px - 68px - env(safe-area-inset-bottom)); background: var(--noche); color: #fff; overflow: hidden; }
+.noche { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#050C18, #0A1526 55%, #13120F 82%); }
+.foto { position: absolute; width: var(--W, 100%); aspect-ratio: 1206 / 1608; left: var(--L, 0); top: var(--T, 0); }
+.foto i { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }
+.c-on, .c-off { inset: 0; } .c-on { background-image: url(6015a137.webp); } .c-off { background-image: url(c54fae13.webp); }
+.capas { position: absolute; inset: 0; }
+.frente, .capas { clip-path: polygon(0 46%, 8.5% 46%, 8.5% 38.35%, 89.45% 38.35%, 89.45% 46%, 100% 46%, 100% 100%, 0 100%); }
+.c-jardin{background-image:url(3ee26bd5.webp);left:0.0%;top:45.398%;width:77.032%;height:54.602%}.c-salon{background-image:url(991164fc.webp);left:0.0%;top:50.124%;width:56.053%;height:49.876%}.c-cuarto{background-image:url(ddeab902.webp);left:0.0%;top:36.007%;width:71.144%;height:27.674%}.c-bano{background-image:url(98f6989e.webp);left:46.186%;top:36.132%;width:53.814%;height:27.55%}.c-cocina{background-image:url(2ee3466a.webp);left:30.929%;top:49.129%;width:51.161%;height:50.871%}.c-coche{background-image:url(6013953c.webp);left:57.214%;top:46.704%;width:42.786%;height:53.296%}
+.foto { -webkit-mask-image: linear-gradient(#000 93%, transparent); mask-image: linear-gradient(#000 93%, transparent); }
+.sin-js .c-off, .sin-js .cuadro, .sin-js .hilos { display: none; }
+.capa { opacity: 0; transition: opacity 240ms ease-out; }
+.capa.luce { opacity: 1; }
+.portada.salta .capa { transition-duration: 60ms; }
+.nombre { position: absolute; left: 0; width: 100%; font: 700 var(--fs, 21vw)/0 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.035em; word-spacing: .07em; text-align: center; white-space: nowrap; }
+.sin-js .nombre { top: 31%; }
+.linea-n { position: absolute; left: 0; width: 100%; }
+.nombre { color: #5B6C90; }
+.nombre b { font-weight: 700; transition: color 140ms ease-out, text-shadow 200ms ease-out; transition-delay: calc(var(--i) * 38ms); }
+.sin-js .nombre, .nombre.luce b { color: #FFEBBD; text-shadow: 0 0 .09em #FFD27A8c, 0 0 .42em #FFB63C5e; }
+.nombre:not(.luce) b { transition-delay: 0ms; transition-duration: 60ms; }
+
+.cabeza { position: relative; z-index: 1; padding: 11px 20px 0; }
+h1 { font: 600 19px/1.3 Texto, Arial, sans-serif; }
+.hoy { color: #C8D3E6; font-size: 16px; line-height: 1.35; }
+.arriba-botones { display: none; }
+
+/* ---- el cuadro */
+.cuadro { --u: min(52px, (100vw - 36px) / 8); position: relative; z-index: 2; margin-top: auto; padding: 9px 14px 11px; background: linear-gradient(#F1F1EF, var(--plastico) 22%, #DDDDD9); color: var(--tinta); box-shadow: 0 -1px 0 #fff, 0 -14px 34px -8px #000a; }
+.lectura { display: flex; flex-direction: column; justify-content: center; width: calc(var(--u) * 8); min-height: 48px; margin: 0 auto 8px; font-size: 17px; line-height: 1.32; text-wrap: balance; }
+.lectura b { font-weight: 600; } .lectura.mal b { color: var(--rojo); }
+.carril, .letreros { display: flex; justify-content: center; }
+.carril { position: relative; width: calc(var(--u) * 8 + 8px); margin-inline: auto; padding: 4px; border-radius: 3px; background: #1b1d20; box-shadow: inset 0 3px 7px #000, 0 1px 0 #fff, 0 -1px 0 #bdbdb8; }
+.modulo { position: relative; flex: none; width: var(--u); height: calc(var(--u) * 2.351); background: url(2e4df5a7.webp) center / 100% 100%; }
+.modulo.dif { width: calc(var(--u) * 2); background-image: url(95f97d6c.webp); }
+.palanca { position: absolute; inset: 0; padding: 0; border: 0; background: none; border-radius: 2px; }
+.dif .palanca { right: 34%; }
+.palanca i { position: absolute; inset: 0; background-size: 100% 100%; will-change: transform, opacity; }
+.dif .palanca i { width: calc(var(--u) * 2); }
+.modulo .arriba { background-image: url(fe187bf6.webp); transform-origin: 50% 61.8%; } .modulo .abajo { background-image: url(a97e31c0.webp); transform-origin: 50% 55.6%; }
+.dif .arriba { background-image: url(d75600d9.webp); } .dif .abajo { background-image: url(bb58a8e9.webp); }
+/* la palanca cruza por el centro: una se encoge hacia el eje mientras la otra sale de él */
+.arriba, .abajo { transition: transform 70ms ease-in, opacity 20ms linear 55ms; }
+[aria-checked="true"] > .arriba, [aria-checked="false"] > .abajo { opacity: 1; transform: none; transition: transform 90ms var(--salir) 55ms, opacity 20ms linear 50ms; }
+[aria-checked="true"] > .abajo, [aria-checked="false"] > .arriba { opacity: 0; transform: scaleY(.42); }
+.prueba { position: absolute; right: 4%; top: 6%; width: 34%; height: 30%; padding: 0; border: 0; background: none; border-radius: 4px; } .prueba:active { background: #0002; }
+.modulo::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 7%; height: 4px; border-radius: 2px; background: var(--rojo); opacity: 0; transition: opacity 160ms ease; }
+.modulo.falla::after { opacity: 1; }
+.modulo.toca::before { content: ""; position: absolute; inset: 3px 2px; border-radius: 4px; box-shadow: 0 0 0 3px var(--amarillo); animation: llama 1.3s ease-in-out 7 alternate-reverse; pointer-events: none; }
+.modulo.dif.toca::before { right: 40%; }
+@keyframes llama { from { opacity: 1; } to { opacity: .35; } }
+.letreros { width: calc(var(--u) * 8); margin: 7px auto 0; font-size: clamp(11.5px, 3.3vw, 14px); font-weight: 600; line-height: 1.2; }
+.letreros span { flex: none; width: var(--u); text-align: center; } .letreros .doble { width: calc(var(--u) * 2); }
+.salida { position: absolute; left: 50%; bottom: 0; width: 74px; height: 9px; margin-left: -37px; border-radius: 37px 37px 0 0; background: #15171b; box-shadow: inset 0 3px 4px #000; }
+.cuadro .palanca:focus-visible { outline-offset: -3px; }
+
+/* ---- el cable sale del cuadro y se abre en tres */
+.hilos { --C: min(100vw, 640px); background: var(--amarillo); padding-bottom: 72px; }
+.cable { width: var(--C); height: calc(var(--C) * .78); margin-inline: auto; background: url(55e199af.webp) 50% 0 / 100% auto no-repeat; }
+.bornes { position: relative; width: var(--C); height: 58px; margin: -8px auto 0; }
+.borne { position: absolute; top: 0; width: 26.6%; min-height: 56px; padding: 0 4px; border: 0; border-radius: 9px; background: #fff; font-weight: 600; font-size: 17px; box-shadow: 0 1px 0 #fff inset, 0 3px 0 #0000001f, 0 10px 18px -8px #0006; transform: translateX(-50%); transition: transform 160ms var(--salir), background-color 160ms ease, color 160ms ease; }
+.borne:nth-child(1) { left: 21.3%; } .borne:nth-child(2) { left: 49.9%; } .borne:nth-child(3) { left: 78%; }
+.borne::before { content: ""; position: absolute; left: 50%; top: 7px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: linear-gradient(35deg, transparent 44%, #6b5310 44% 56%, transparent 56%), #D9AE48; }
+.borne { padding-top: 14px; }
+.borne:active { transform: translateX(-50%) scale(.97); }
+.borne[aria-selected="true"] { background: var(--tinta); color: #fff; box-shadow: 0 10px 18px -8px #0008; }
+.paneles { max-width: 760px; margin-top: 34px; }
+.panel h3 { font: 700 clamp(30px, 4vw, 44px)/1.06 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.035em; text-wrap: balance; }
+.panel ul { margin: 18px 0 0; list-style: none; border-top: 2px solid var(--tinta); }
+.panel li { border-bottom: 1px solid #14181f59; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 58px; padding: 10px 0; border: 0; background: none; font-size: 20px; font-weight: 600; line-height: 1.25; text-align: left; }
+.fila svg { flex: none; transition: transform 220ms var(--camara); } .fila[aria-expanded="true"] svg { transform: rotate(45deg); }
+.hueco { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 260ms var(--camara), visibility 0s 260ms; }
+.abierta .hueco { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 300ms var(--camara), visibility 0s; }
+.hueco > div { min-height: 0; overflow: hidden; }
+.dentro { padding: 2px 0 20px; } .dentro b { display: block; font-size: 16px; font-weight: 600; } .dentro p { max-width: 58ch; text-wrap: pretty; }
+.dentro .boton { margin-top: 14px; }
+.peligro .dentro { margin: 0 0 18px; padding: 16px 18px 18px; border-radius: var(--radio); background: #fff; box-shadow: inset 0 0 0 2px var(--rojo); } .peligro .dentro b { color: var(--rojo); } .rojo { background: var(--rojo); color: #fff; width: 100%; } .rojo:active { background: #8E1B14; }
+
+/* ---- antes y después */
+.antes { background: #EEEFED; }
+.antes .texto { padding: 64px 0 30px; } .antes p { margin-top: 14px; max-width: 46ch; }
+.comparar { --p: 50%; position: relative; margin-inline: -20px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.comparar img { width: 100%; height: auto; }
+.comparar .despues { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--p)); }
+.comparar .linea { position: absolute; inset: 0; pointer-events: none; transform: translateX(var(--p)); border-left: 3px solid #fff; }
+.comparar button { position: absolute; left: -29px; top: calc(50% - 28px); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--amarillo); box-shadow: 0 4px 14px #0006; pointer-events: auto; cursor: ew-resize; touch-action: pan-y; }
+.comparar.suave .despues { transition: clip-path 250ms var(--salir); } .comparar.suave .linea { transition: transform 250ms var(--salir); }
+.et { position: absolute; bottom: 14px; padding: 5px 11px; border-radius: 5px; background: var(--tinta); color: #fff; font-size: 16px; font-weight: 600; line-height: 1.3; pointer-events: none; } .et.a { left: 14px; } .et.d { right: 14px; }
+
+/* ---- precios */
+.precios { padding: 72px 0 76px; }
+.precios dl { margin-top: 26px; }
+.precios dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 15px 0; border-top: 1px solid var(--raya); }
+.precios dl div:last-child { border-bottom: 1px solid var(--raya); }
+.precios dt { font-size: 19px; line-height: 1.3; } .precios dd { flex: none; font: 700 30px/1 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.04em; } .precios small { font: 400 16px/1 Texto, Arial, sans-serif; letter-spacing: 0; color: var(--suave); }
+.nota { margin-top: 18px; max-width: 60ch; font-size: 17px; }
+
+/* ---- quién va */
+.quien img { width: 100%; height: auto; } .quien .ancho { padding: 34px 0 72px; } .quien p { margin-top: 14px; max-width: 46ch; } .quien .registro { font-size: 16.5px; }
+
+/* ---- el final */
+.final { position: relative; background: var(--noche); color: #fff; }
+.final .ancho { position: relative; padding-top: 72px; }
+.final p { margin-top: 14px; color: #D8E0EE; } .final .tel { margin-top: 20px; font: 700 clamp(38px, 11.4vw, 84px)/1 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.05em; color: var(--amarillo); white-space: nowrap; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; } .acciones .boton { flex: 1 1 auto; }
+.fija { inset: auto; left: 0; right: 0; bottom: 214px; height: calc(min(100vw, 700px) * .84); background: none; } .fija .foto { --W: 100%; top: auto; bottom: -6%; -webkit-mask-image: linear-gradient(transparent 32%, #000 38%); mask-image: linear-gradient(transparent 32%, #000 38%); }
+.fija .c-off { opacity: 0; transition: opacity 90ms ease-out; } .final.apagada .c-off { opacity: 1; }
+.pared { position: relative; z-index: 0; display: flex; align-items: center; gap: 22px; height: 214px; margin: calc(min(100vw, 700px) * .84 + 6px) 0 0; }
+.pared::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: linear-gradient(100deg, #333D4C, var(--pared) 55%, #222936); }
+.tecla { position: relative; flex: none; width: 176px; aspect-ratio: 560 / 540; margin-left: -12px; padding: 0; border: 0; background: none; border-radius: 12px; } .tecla i { position: absolute; inset: 0; background-size: 100% 100%; } .tecla .a { background-image: url(88464e95.webp); } .tecla .b { background-image: url(7e9d1919.webp); opacity: 0; } .tecla[aria-checked="false"] .b { opacity: 1; }
+.final .al-salir { margin: 0; font: 700 26px/1.1 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.035em; color: #fff; text-wrap: balance; }
+
+/* ---- la oferta, a quien es electricista */
+.tuya { background: var(--amarillo); padding: 72px 0 76px; }
+.pon { margin-top: 24px; } .pon label { display: block; font-weight: 600; }
+.pon input { width: 100%; min-height: 56px; margin-top: 8px; padding: 10px 16px; border: 2px solid var(--tinta); border-radius: var(--radio); background: #fff; font-size: 20px; } .pon input::placeholder { color: #6B7280; }
+.pon .boton { width: 100%; margin-top: 12px; }
+.oferta { margin-top: 40px; } .oferta ul { margin: 20px 0; padding: 0; list-style: none; border-top: 2px solid var(--tinta); } .oferta li { padding: 13px 0; border-bottom: 1px solid #14181f59; } .oferta li b { display: block; font: 700 23px/1.2 Rotulo, "Century Gothic", Arial, sans-serif; letter-spacing: -.035em; } .oferta .boton { margin-top: 18px; width: 100%; }
+.legal { padding: 26px 0 100px; background: var(--tinta); color: #C9CFD8; font-size: 15.5px; } .legal p { max-width: 78ch; }
+
+.barra { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -1px 0 var(--raya); transition: transform 300ms var(--camara), visibility 0s; }
+.barra .boton { padding-inline: 12px; } .barra .boton:first-child { flex: 0 0 36%; } .barra .wa { flex: 1 1 0; min-width: 0; } .wa > span { display: block; min-width: 0; } .wa small { display: block; overflow: hidden; font-size: 14px; font-weight: 400; line-height: 1.25; color: #D5DBE4; text-overflow: ellipsis; white-space: nowrap; }
+.wa.lleno { justify-content: flex-start; text-align: left; }
+.barra.fuera { transform: translateY(110%); visibility: hidden; transition: transform 300ms var(--camara), visibility 0s 300ms; }
+
+.demo { width: min(420px, calc(100% - 32px)); padding: 24px 22px 22px; border: 0; border-radius: 12px; background: #fff; color: var(--tinta); box-shadow: 0 24px 60px -12px #000a; opacity: 0; transform: translateY(18px); transition: opacity 180ms ease, transform 240ms var(--camara), overlay 240ms allow-discrete, display 240ms allow-discrete; }
+.demo[open] { opacity: 1; transform: none; transition-duration: 130ms, 420ms, 420ms, 420ms; }
+.demo::backdrop { background: #060c17b8; opacity: 0; transition: opacity 240ms ease, overlay 240ms allow-discrete, display 240ms allow-discrete; } .demo[open]::backdrop { opacity: 1; }
+@starting-style { .demo[open] { opacity: 0; transform: translateY(18px); } .demo[open]::backdrop { opacity: 0; } }
+.demo h2 { font-size: 30px; } .d-p { margin-top: 10px; } .demo form { margin-top: 20px; } .demo .boton { width: 100%; }
+.chat { margin-top: 16px; padding: 14px; border-radius: 8px; background: #E9E4DB; } .chat .de { font-size: 15px; font-weight: 600; } .globo { margin-top: 6px; padding: 10px 14px 11px; border-radius: 3px 12px 12px 12px; background: #fff; text-wrap: pretty; }
+
+@media (max-width: 365px) { .barra .ic { display: none; } .franja { font-size: 13.5px; padding-left: 16px; } .borne { font-size: 15.5px; } h2 { font-size: 31px; } .fila { font-size: 18.5px; } .precios dt { font-size: 17.5px; } .precios dd { font-size: 26px; } .lectura { font-size: 16px; } }
+
+/* ---- la foto apaisada: ordenador, tumbado y pantallas muy bajas */
+@media (min-aspect-ratio: 4/5), (max-height: 620px) {
+  .foto { aspect-ratio: 2200 / 1238; }
+  .portada .c-on, .portada .c-off { background-image: none; }
+  .portada .c-on { background-image: url(7353a929.webp); } .portada .c-off { background-image: url(eb291f8b.webp); }
+  .portada .frente, .capas { clip-path: polygon(0 34%, 28.1% 34%, 28.1% 28.75%, 71.9% 28.75%, 71.9% 34%, 100% 34%, 100% 100%, 0 100%); }
+  .fija .foto { aspect-ratio: 1206 / 1608; }
+  .c-jardin{background-image:url(7e95a1ea.webp);left:0.0%;top:38.853%;width:65.182%;height:61.147%}.c-salon{background-image:url(419b59fd.webp);left:24.136%;top:43.78%;width:29.682%;height:56.22%}.c-cuarto{background-image:url(476c8b40.webp);left:23.818%;top:25.767%;width:38.136%;height:35.46%}.c-bano{background-image:url(6b4def23.webp);left:48.455%;top:26.01%;width:28.5%;height:35.137%}.c-cocina{background-image:url(8dd49cd6.webp);left:40.273%;top:42.488%;width:27.636%;height:57.512%}.c-coche{background-image:url(0bbea758.webp);left:54.455%;top:40.388%;width:45.545%;height:59.612%}
+}
+@media (min-width: 800px) {
+  .ancho { width: min(1160px, 100% - 80px); }
+  .portada { min-height: max(600px, calc(100svh - 48px)); }
+  .barra { display: none; } .legal { padding-bottom: 30px; }
+  .cabeza { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 30px; padding: 18px 40px 0; } h1 { font-size: 22px; } .hoy { font-size: 17px; } .arriba-botones { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 10px; } .arriba-botones .boton { min-height: 48px; }
+  .cuadro { --u: min(58px, 7.2vh); width: max-content; margin-inline: auto; padding: 14px 24px 16px; border-radius: 14px 14px 0 0; }
+  .lectura { min-height: 32px; flex-direction: row; justify-content: center; align-items: baseline; gap: .35em; width: calc(var(--u) * 8); margin-bottom: 10px; } .lectura span, .lectura b { white-space: nowrap; }
+  .hilos { padding-bottom: 96px; } .borne { font-size: 20px; min-height: 62px; width: 26%; } .paneles { margin-top: 48px; }
+  .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .antes { padding: 96px 0; } .antes .texto { padding: 0; } .comparar { margin: 0; border-radius: 10px; max-height: 78vh; aspect-ratio: 1100 / 1291; justify-self: end; } .comparar img { height: 100%; object-fit: cover; }
+  .precios { padding: 104px 0; } .precios .ancho { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 1fr 1.35fr; column-gap: 72px; } .precios dl { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; } .precios dt { font-size: 21px; } .precios dd { font-size: 38px; }
+  .quien { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; background: #EEEFED; } .quien img { height: min(92vh, 880px); object-fit: cover; object-position: 50% 42%; } .quien .ancho { width: auto; padding: 40px 8vw 40px 72px; margin: 0; } .quien p { font-size: 20px; } .quien .registro { font-size: 17px; }
+  .final { --f: min(50vw, 720px); overflow: hidden; } .final .ancho { padding: 96px 0; min-height: calc(var(--f) * 1.05); } .final .ancho > *:not(.pared) { max-width: 46%; } .final .tel { font-size: min(5.6vw, 76px); } .acciones { justify-content: flex-start; } .acciones .boton { flex: none; }
+  .fija { left: auto; right: 0; top: 0; bottom: 0; width: 54vw; height: auto; } .fija .foto { width: 100%; bottom: auto; top: 50%; transform: translateY(-58%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+  .pared { width: max-content; height: auto; margin-top: 34px; padding: 10px 26px 10px 8px; } .pared::before { inset: 0; z-index: -1; border-radius: 12px; } .tecla { width: 132px; margin: 0; }
+  .tuya { padding: 104px 0; } .rejilla .oferta { margin-top: 0; } .tuya .rejilla { align-items: start; } .pon .boton, .oferta .boton { width: auto; }
+}
+/* el móvil tumbado: la casa a un lado y el cuadro al otro */
+@media (min-width: 600px) and (max-height: 500px) {
+  .portada { min-height: max(270px, calc(100svh - 48px)); } .barra { display: none; }
+  .portada .foto { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+  .cabeza { display: block; padding: 10px 24px 0; } .arriba-botones { position: absolute; right: 20px; top: 10px; display: flex; gap: 8px; } .arriba-botones .boton { min-height: 44px; padding-inline: 16px; }
+  .cuadro { --u: min(44px, 5.4vw, (100svh - 220px) / 2.36); width: max-content; margin-right: 20px; margin-left: auto; padding: 8px 14px 9px; border-radius: 12px 12px 0 0; }
+  .lectura { flex-direction: column; gap: 0; min-height: 44px; font-size: 15.5px; margin-bottom: 6px; } .letreros { margin-top: 4px; font-size: 12px; } .salida { display: none; }
+}
+@media (hover: hover) and (pointer: fine) { .amarillo:hover { background: #FFD14E; } .tuya .amarillo:hover { background: var(--amarillo); } .tinta:hover { background: #2A303B; } .blanco:hover { background: #EDF0F4; } .fila:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } .borne:not([aria-selected="true"]):hover { background: #FFF6DC; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; } .arriba, .abajo, .hueco, .fila svg, .boton, .borne, .barra, .comparar.suave * { transition: none !important; } .boton:active, .borne:active { scale: 1; } .nombre b { transition-delay: 0ms !important; } }
+@media print { .franja, .barra { display: none; } }
+</style>
+</head>
+<body>
+<a class="saltar" href="#cuadro">Saltar al contenido</a>
+<div class="franja"><span>Empresa y fotos inventadas. <span>Así puede quedar la tuya.</span></span><a href="#tuya">Quiero una así</a></div>
+
+<header class="portada" id="arriba">
+  <div class="noche" aria-hidden="true">
+    <div class="foto">
+      <i class="c-on"></i><i class="c-off"></i>
+      <div class="nombre" translate="no"><span class="letras">Rodalba</span></div>
+      <i class="c-on frente"></i><i class="c-off frente"></i>
+      <div class="capas"></div>
+    </div>
+  </div>
+  <div class="cabeza">
+    <p class="solo-voz" translate="no" id="n-voz">Rodalba</p>
+    <h1>Electricista en Castellroure</h1>
+    <p class="hoy">Contesto de lunes a viernes, de 8 a 20&nbsp;h.</p>
+    <div class="arriba-botones"><button type="button" class="boton amarillo" data-demo="llamar">Llamar al 93&nbsp;000&nbsp;00&nbsp;00</button><button type="button" class="boton blanco" data-demo="whatsapp">WhatsApp</button></div>
+  </div>
+  <div class="cuadro" id="cuadro">
+    <p class="lectura" role="status" aria-live="polite"><b>Se ha ido la luz.</b> <span>Sube los interruptores.</span></p>
+    <div class="carril" role="group" aria-label="Cuadro de la luz de la casa">
+      <div class="modulo dif"><button type="button" class="palanca" role="switch" aria-checked="false" aria-label="Diferencial"><i class="arriba"></i><i class="abajo"></i></button><button type="button" class="prueba" aria-label="Botón de prueba del diferencial"></button></div>
+    </div>
+    <div class="letreros" aria-hidden="true"><span class="doble">Diferencial</span></div>
+    <i class="salida" aria-hidden="true"></i>
+  </div>
+</header>
+
+<main>
+<section class="hilos" aria-labelledby="t-hilos">
+  <h2 class="solo-voz" id="t-hilos">Qué necesitas</h2>
+  <div class="cable" aria-hidden="true"></div>
+  <div class="bornes" role="tablist" aria-label="Qué necesitas"></div>
+  <div class="ancho paneles"></div>
+</section>
+
+<section class="antes" aria-labelledby="t-antes">
+  <div class="ancho rejilla">
+    <div class="texto">
+      <h2 id="t-antes">El mismo hueco, un día después</h2>
+      <p>Fusibles de porcelana, empalmes con cinta y ningún diferencial. Con un cuadro así, si hay una fuga no salta nada.</p>
+      <p>Lo cambio en un día y te dejo el boletín hecho.</p>
+    </div>
+    <div class="comparar">
+      <img src="1cd8ff36.webp" alt="Un cuadro eléctrico antiguo, con fusibles y cables enredados" width="1100" height="1291" draggable="false" loading="lazy">
+      <img class="despues" src="bd65e6a5.webp" alt="El mismo hueco con un cuadro nuevo y los cables ordenados" width="1100" height="1291" draggable="false" loading="lazy">
+      <span class="et a" aria-hidden="true">Antes</span><span class="et d" aria-hidden="true">Después</span>
+      <div class="linea"><button type="button" role="slider" aria-label="Comparar antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<section class="precios" aria-labelledby="t-precios">
+  <div class="ancho">
+    <h2 id="t-precios">El precio, antes de ir</h2>
+    <dl>
+      <div><dt>Ir y encontrar la avería</dt><dd>45&nbsp;€</dd></div>
+      <div><dt>Cambiar un enchufe o un interruptor</dt><dd>38&nbsp;€</dd></div>
+      <div><dt>Boletín de un piso</dt><dd>140&nbsp;€</dd></div>
+      <div><dt>Cuadro nuevo en un piso</dt><dd><small>desde</small> 480&nbsp;€</dd></div>
+      <div><dt>Cargador para el coche</dt><dd><small>desde</small> 890&nbsp;€</dd></div>
+    </dl>
+    <p class="nota">Con el IVA incluido. Lo demás te lo digo por WhatsApp, con tus fotos. <em>Son precios de ejemplo: en la tuya van los tuyos.</em></p>
+  </div>
+</section>
+
+<section class="quien" aria-labelledby="t-quien">
+  <img src="d1c11fc2.webp" alt="Quim, el electricista, sentado en la parte de atrás de su furgoneta amarilla, con el material ordenado en estanterías" width="1206" height="1504" loading="lazy">
+  <div class="ancho">
+    <h2 id="t-quien">Contesto yo y voy yo</h2>
+    <p>Soy Quim y trabajo solo. En la furgoneta llevo lo que más se rompe, para no tener que volver otro día.</p>
+    <p class="registro">Empresa instaladora autorizada. <em>Aquí va tu número de registro.</em></p>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="t-final">
+  <div class="noche fija" aria-hidden="true"><div class="foto"><i class="c-on"></i><i class="c-off"></i></div></div>
+  <div class="ancho">
+    <h2 id="t-final">Guarda el número antes de que se vaya la luz</h2>
+    <p class="tel" translate="no">93&nbsp;000&nbsp;00&nbsp;00</p>
+    <p>De lunes a viernes, de 8 a 20&nbsp;h.<br>Sábados, de 9 a 14&nbsp;h.<br>Castellroure y los pueblos de alrededor.</p>
+    <div class="acciones"><button type="button" class="boton amarillo" data-demo="guardar">Guardar el teléfono</button><button type="button" class="boton blanco" data-demo="whatsapp">WhatsApp</button></div>
+    <div class="pared"><button type="button" class="tecla" role="switch" aria-checked="true" aria-label="Luz de la casa"><i class="a"></i><i class="b"></i></button><p class="al-salir">Apaga al salir</p></div>
+  </div>
+</section>
+
+<section class="tuya" id="tuya" aria-labelledby="t-tuya">
+  <div class="ancho rejilla">
+    <div>
+      <h2 id="t-tuya">¿Eres electricista? Enciende tu nombre</h2>
+      <form class="pon">
+        <label for="miempresa">Nombre de tu empresa</label>
+        <input id="miempresa" name="empresa" type="text" maxlength="34" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Rodalba">
+        <button class="boton tinta">Verlo encendido</button>
+      </form>
+    </div>
+    <div class="oferta">
+      <p>Rodalba no existe: la hemos inventado para que veas una terminada. La tuya lleva tu nombre, tus trabajos, tus precios, tu zona y tus opiniones de Google. Nos lo mandas por el móvil y nosotros hacemos el resto.</p>
+      <ul>
+        <li><b>390&nbsp;€ + IVA</b> Incluye el primer año de dominio y alojamiento. La ves terminada antes de pagar.</li>
+        <li><b>60&nbsp;€ + IVA al año</b> Desde el segundo año. El dominio va a tu nombre.</li>
+        <li><b>29&nbsp;€ + IVA al mes</b> Si prefieres que los cambios los hagamos siempre nosotros. Lo dejas cuando quieras.</li>
+      </ul>
+      <p>Somos Nilo Jones y trabajamos en Barcelona y alrededores.</p>
+      <a class="boton linea-tinta" style="text-decoration:none" href="https://wa.me/34638124140?text=Hola%2C%20Nilo.%20He%20visto%20la%20web%20de%20muestra%20para%20electricistas%20y%20me%20interesa." target="_blank" rel="noopener">Pedirla por WhatsApp</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="legal"><div class="ancho"><p>Web de muestra de <a href="../">Nilo Jones</a>. <a href="../aviso-legal/">Aviso legal</a>. La empresa, la persona, el pueblo, el teléfono y los precios son inventados. Las fotos están hechas con IA. Lo que tocas o escribes aquí no se envía a nadie.</p></div></footer>
+
+<div class="barra"><button type="button" class="boton amarillo" data-demo="llamar"><svg class="ic" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M6.300 2.500 8.200 6.600 6.500 8.300c.9 2.300 2.900 4.300 5.200 5.200l1.700-1.700 4.100 1.900v2.500c0 .9-.8 1.600-1.700 1.500C8.800 16.900 3.100 11.200 2.300 4.200c-.1-.9.600-1.700 1.500-1.700z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg>Llamar</button><button type="button" class="boton tinta wa" data-demo="whatsapp"><svg class="ic" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2.700 17.300 3.900 13.500A7.600 7.600 0 1 1 6.700 16.200z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/><path d="M7.300 6.300c-.9.900-.4 2.500 1.200 4.100s3.200 2.100 4.100 1.200l.4-.5-1.700-1.200-.7.500c-.6-.3-1.300-1-1.600-1.600l.5-.7-1.200-1.700z" fill="currentColor"/></svg><span><span class="wa-t">WhatsApp</span><small hidden></small></span></button></div>
+
+<dialog class="demo" aria-labelledby="d-t"><h2 id="d-t"></h2><p class="d-p"></p><div class="chat" hidden><p class="de">Cliente nuevo</p><p class="globo"></p></div><form method="dialog"><button class="boton amarillo">Seguir mirando</button></form></dialog>
+<script>const DATOS={"luces":[{"id":"jardin","n":"Jardín","la":"el jardín","del":"del jardín"},{"id":"salon","n":"Salón","la":"el salón","del":"del salón"},{"id":"cuarto","n":"Cuarto","la":"el cuarto","del":"del cuarto"},{"id":"bano","n":"Baño","la":"el baño","del":"del baño"},{"id":"cocina","n":"Cocina","la":"la cocina","del":"de la cocina"},{"id":"coche","n":"Coche","la":"el coche","del":"del cargador del coche"}],"hilos":[{"id":"averia","n":"Averías","p":"¿Qué falla?","a":"Mientras llego","l":[{"t":"Salta la luz","c":"Baja todos los interruptores pequeños, sube el diferencial y ve subiéndolos de uno en uno. El que lo haga saltar, déjalo bajado.","m":"me salta la luz","cuadro":1},{"t":"No hay luz en toda la casa","c":"Mira si los vecinos tienen luz. Si tampoco, es de la calle: llama a tu distribuidora, el teléfono está en la factura.","m":"no tengo luz en toda la casa"},{"t":"Un enchufe no va","c":"No lo uses ni lo abras. Si está caliente o negro, baja su interruptor en el cuadro.","m":"no me va un enchufe"},{"t":"La luz parpadea","c":"Apágala y cambia la bombilla. Si sigue parpadeando, déjala apagada y avísame.","m":"me parpadea la luz"},{"t":"Un aparato da calambre","c":"Baja su interruptor en el cuadro, desenchúfalo y no lo uses hasta que lo mire.","m":"me da calambre un aparato"},{"t":"Huele a quemado","c":"Baja el interruptor general si puedes hacerlo sin peligro y no toques nada más. Si hay humo o llamas, sal y llama al 112.","m":"huele a quemado en casa","peligro":1}]},{"id":"montaje","n":"Montajes","p":"¿Qué quieres poner?","a":"Para darte precio","l":[{"t":"Un cargador para el coche","c":"Mándame una foto del cuadro y otra de la plaza, y dime cuántos metros hay entre los dos.","m":"quiero poner un cargador para el coche"},{"t":"Un cuadro nuevo","c":"Mándame una foto del cuadro con la puertecita abierta. No quites ninguna tapa con tornillos.","m":"quiero cambiar el cuadro de la luz"},{"t":"Más enchufes o puntos de luz","c":"Hazle una foto a la pared y dime dónde los quieres.","m":"quiero poner más enchufes"},{"t":"Lámparas, focos o un ventilador","c":"Mándame una foto del techo y el enlace de lo que hayas comprado.","m":"quiero colgar unas lámparas"},{"t":"La luz de una reforma entera","c":"Mándame el plano, o una lista de las habitaciones, y cuándo empieza la obra.","m":"voy a hacer una reforma y necesito la instalación eléctrica"}]},{"id":"papel","n":"Papeles","p":"¿Qué te han pedido?","a":"Cómo va","l":[{"t":"El boletín para dar de alta la luz","c":"Es el certificado de que tu instalación está bien. Voy, la miro, te digo si hay que cambiar algo y lo tramito.","m":"necesito el boletín para dar de alta la luz"},{"t":"Subir la potencia","c":"Mándame una foto de la factura. Si pides más de lo que admite tu instalación, hará falta un boletín nuevo.","m":"quiero subir la potencia de la luz"},{"t":"La inspección de un local o una comunidad","c":"Mándame el informe. Arreglo lo que pida y te lo dejo listo para la segunda visita.","m":"tengo que pasar la inspección eléctrica"}]}],"casa":{"movil":{"w":1206,"h":1608,"tejado":38.403,"x0":8.546,"x1":89.413},"ancha":{"w":2200,"h":1238,"tejado":28.82,"x0":28.193,"x1":71.846}}};</script>
+<script>(() => {
+  const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
+  const raiz = document.documentElement; raiz.classList.remove('sin-js');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)'), apaisada = matchMedia('(min-aspect-ratio: 4/5), (max-height: 620px)'), ancha = matchMedia('(min-width: 800px)');
+  const L = DATOS.luces, portada = $('.portada'), foto = $('.portada .foto'), nombreEl = $('.nombre'), cuadro = $('.cuadro'), carril = $('.carril'), lectura = $('.lectura'), demo = $('.demo');
+  const luego = (f, ms) => setTimeout(f, ms);
+  document.addEventListener('touchstart', () => {}, { passive: true }); // sin esto, Safari del iPhone no enseña el botón pulsado
+  const dedo = (si) => () => raiz.classList.toggle('con-dedo', si); addEventListener('pointerdown', dedo(true), true); addEventListener('keydown', dedo(false), true);
+
+  /* ---- se monta el cuadro y una capa de luz por interruptor */
+  L.forEach((l, i) => {
+    $('.capas').insertAdjacentHTML('beforeend', `<i class="capa c-${l.id}"></i>`);
+    carril.insertAdjacentHTML('beforeend', `<div class="modulo pia"><button type="button" class="palanca" role="switch" aria-checked="false" aria-label="${l.n}" data-i="${i}"><i class="arriba"></i><i class="abajo"></i></button></div>`);
+    $('.letreros').insertAdjacentHTML('beforeend', `<span>${l.n}</span>`);
+  });
+  const capas = $$('.portada .capa'), pias = $$('.pia .palanca'), dif = $('.dif .palanca');
+
+  /* ---- el nombre: letras sueltas, a la medida de la casa, detrás del tejado */
+  let nombre = 'Rodalba'; const regla = document.createElement('canvas').getContext('2d');
+  const ancho = (t) => { regla.font = '700 100px Rotulo, "Century Gothic", Arial'; return regla.measureText(t).width / 100 - t.length * .035; };
+  function parte(tope, alto, max) { // en cuántas líneas queda más grande
+    const p = nombre.split(' '); let mejor = null;
+    const prueba = (lin) => { const fs = Math.min(tope / Math.max(...lin.map(ancho)), alto / (.76 + (lin.length - 1) * .94), max); if (!mejor || fs > mejor.fs * 1.04) mejor = { fs, lin }; };
+    prueba([nombre]);
+    for (let a = 1; a < p.length; a++) { prueba([p.slice(0, a).join(' '), p.slice(a).join(' ')]); for (let b = a + 1; b < p.length; b++) prueba([p.slice(0, a).join(' '), p.slice(a, b).join(' '), p.slice(b).join(' ')]); }
+    return mejor;
+  }
+  const tumbado = matchMedia('(min-width: 600px) and (max-height: 500px)');
+  function mide() {
+    const G = apaisada.matches, C = G ? DATOS.casa.ancha : DATOS.casa.movil, V = portada.clientWidth, H = portada.clientHeight, lado = tumbado.matches, pc = ancha.matches && !lado, hueco = lado ? H : cuadro.offsetTop;
+    const centro = (C.x0 + C.x1) / 200, casa = (C.x1 - C.x0) / 100, razon = C.h / C.w, sube = C.tejado / 100, cab = $('.cabeza'), abajo = cab.offsetTop + cab.offsetHeight, eje = lado ? cuadro.offsetLeft / 2 : V / 2, sitio = lado ? cuadro.offsetLeft - 40 : V - 32;
+    let W = lado ? sitio / casa * .9 : G && !pc ? Math.min(V * 1.62, hueco * 2.05) : V, T, n; if (!lado) W = Math.max(W, V);
+    for (let k = 0; k < 16; k++) {
+      n = parte(Math.min(W * casa * .985, sitio), pc ? Math.min(H * .185, 230) : Math.min(hueco * .3, 128), pc ? 230 : 104);
+      const baja = /[gjpqyçQ,;]/.test(n.lin.at(-1)), alto = n.fs * (.76 + (n.lin.length - 1) * .94 + (baja ? .24 : 0) + (/[ÁÉÍÓÚÀÈÒÜÑáéíóúàèòü]/.test(n.lin[0]) ? .06 : 0)), largo = Math.max(...n.lin.map(ancho)) * n.fs, libre = pc && V / 2 - largo / 2 > 330 && V / 2 + largo / 2 < V - 40 - $('.arriba-botones').offsetWidth - 24; // en el ordenador el nombre sube entre los dos lados de la cabecera
+      const tejado = (pc ? (libre ? 34 : 88) : abajo + 12) + alto, h = W * razon, T0 = tejado - h * sube, pie = G ? .86 : .85; // hasta dónde llega la acera
+      T = Math.max(T0, Math.min(hueco - h * pie, T0 + (pc ? 60 : lado ? 0 : 200)));
+      if (T + h >= hueco + (pc ? 40 : 1)) break; W *= 1.04;
+    }
+    const izq = Math.min(0, lado ? eje - W * centro : Math.max(V - W, eje - W * centro));
+    foto.style.setProperty('--W', `${W.toFixed(1)}px`); foto.style.setProperty('--L', `${izq.toFixed(1)}px`); foto.style.setProperty('--T', `${T.toFixed(1)}px`);
+    // la última línea se mete un poco detrás del tejado, menos si tiene letras que bajan
+    const cae = /[gjpqyçQ,;]/.test(n.lin.at(-1)), base = W * razon * sube + n.fs * (cae ? -.17 : .075);
+    nombreEl.style.setProperty('--fs', `${n.fs.toFixed(1)}px`); let i = 0;
+    nombreEl.innerHTML = n.lin.map((t, k) => `<span class="linea-n" style="left:${(centro * 100 - 50).toFixed(2)}%;top:${(base - n.fs * (.277 + (n.lin.length - 1 - k) * .94)).toFixed(1)}px">${[...t].map((c) => (c === ' ' ? '&nbsp;' : `<b style="--i:${i++}">${c === '&' ? '&amp;' : c === '<' ? '&lt;' : c}</b>`)).join('')}</span>`).join('');
+  }
+
+  /* ---- la electricidad: con el diferencial arriba hay luz donde el interruptor está subido.
+          El último que se sube es el que falla: salta el diferencial, como en una casa de verdad. */
+  let arriba = false, malo = null, tocado = false; const subidos = L.map(() => false);
+  const lee = (b, t, mal) => { lectura.classList.toggle('mal', Boolean(mal)); $('b', lectura).textContent = b; $('span', lectura).textContent = t; };
+  const marcaToca = (e) => { $$('.toca').forEach((m) => m.classList.remove('toca')); e?.closest('.modulo').classList.add('toca'); };
+  function pinta(cascada) {
+    dif.setAttribute('aria-checked', arriba); nombreEl.classList.toggle('luce', arriba); let k = 0;
+    pias.forEach((p, i) => { p.setAttribute('aria-checked', subidos[i]); p.closest('.modulo').classList.toggle('falla', malo === i); const luz = arriba && subidos[i]; capas[i].style.transitionDelay = luz && cascada && !quieto.matches ? `${120 + 70 * k++}ms` : '0ms'; capas[i].classList.toggle('luce', luz); });
+  }
+  function salta() {
+    luego(() => {
+      arriba = false; portada.classList.add('salta'); pinta(); if (!quieto.matches) { carril.animate([{ transform: 'none' }, { transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 130, easing: 'ease-out' }); navigator.vibrate?.(25); }
+      luego(() => portada.classList.remove('salta'), 90);
+      lee('Ha saltado el diferencial.', `El fallo está en ${L[malo].la}: baja ese.`, true); marcaToca(pias[malo]); mensaje();
+    }, quieto.matches ? 0 : 260);
+  }
+  function toca(i) {
+    tocado = true; subidos[i] = !subidos[i]; const queda = subidos.filter((s) => !s).length;
+    if (malo === null && !queda && arriba) malo = i;
+    pinta();
+    if (malo !== null && subidos[malo] && arriba) return salta();
+    if (malo !== null && !subidos[malo]) { if (!arriba) { marcaToca(dif); return lee('Eso es.', 'Ahora sube el diferencial.'); } marcaToca(null); return lee('Eso es.', 'Ya hay luz en el resto.'); }
+    if (malo !== null) return; marcaToca(null);
+    if (!arriba) { marcaToca(dif); return lee('El diferencial está bajado.', 'Súbelo y vuelve la luz.'); }
+    lee(`${mayus(L[i].la)}, ${subidos[i] ? 'con' : 'sin'} luz.`, queda === 1 ? 'Queda uno.' : `Quedan ${queda}.`);
+  }
+  function tocaDif() {
+    tocado = true; arriba = !arriba; pinta(arriba); marcaToca(null);
+    if (!arriba) { marcaToca(dif); return lee('Ese corta toda la casa.', 'Súbelo y vuelve la luz.'); }
+    if (malo !== null && subidos[malo]) return salta();
+    if (malo !== null) lee('Así se busca una avería.', 'Ya hay luz en el resto.'); else { const q = subidos.filter((s) => !s).length; lee('Vuelve a haber luz.', q === 1 ? 'Queda uno por subir.' : `Quedan ${q} por subir.`); }
+  }
+  const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  pias.forEach((p, i) => p.addEventListener('click', () => toca(i))); dif.addEventListener('click', tocaDif);
+  $('.prueba').addEventListener('click', () => {
+    tocado = true; if (!arriba) return lee('Es el botón de prueba.', 'Sube antes el diferencial.');
+    arriba = false; portada.classList.add('salta'); pinta(); luego(() => portada.classList.remove('salta'), 90); marcaToca(dif); lee('Es el botón de prueba.', 'Si en tu casa no salta al pulsarlo, llámame.');
+  });
+  // al entrar: vuelve la corriente, se enciende el nombre y después el jardín. Lo demás es cosa de quien mira
+  let vez = 0;
+  function empieza() {
+    const yo = ++vez, p = (f, ms) => luego(() => yo === vez && !tocado && f(), quieto.matches ? 0 : ms); tocado = false; arriba = false; malo = null; subidos.fill(false); marcaToca(null); pinta(); mensaje();
+    lee('Se ha ido la luz.', 'Sube los interruptores.');
+    p(() => { arriba = true; pinta(); }, 520); p(() => { subidos[0] = true; pinta(); lee('Vuelve la luz al jardín.', 'Sube los demás interruptores.'); }, 1080); p(() => marcaToca(pias[1]), 1900);
+  }
+
+  /* ---- un cable, tres hilos: averías, montajes y papeles */
+  let elegido = null; const paneles = $('.paneles'), bornes = $('.bornes'), MAS = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M11 3v16M3 11h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  DATOS.hilos.forEach((h, k) => {
+    bornes.insertAdjacentHTML('beforeend', `<button type="button" class="borne" role="tab" id="b-${h.id}" aria-controls="p-${h.id}" aria-selected="${!k}" tabindex="${k ? -1 : 0}">${h.n}</button>`);
+    paneles.insertAdjacentHTML('beforeend', `<div class="panel" role="tabpanel" id="p-${h.id}" aria-labelledby="b-${h.id}"${k ? ' hidden' : ''}><h3>${h.p}</h3><ul>${h.l.map((s, i) => `<li class="${s.peligro ? 'peligro' : ''}"><button type="button" class="fila" aria-expanded="false" aria-controls="c-${h.id}-${i}" data-h="${k}" data-s="${i}">${s.t}${MAS}</button><div class="hueco" id="c-${h.id}-${i}"><div><div class="dentro"><b>${s.peligro ? 'Haz esto ahora' : h.a}</b><p>${s.c}</p>${s.cuadro ? '<button type="button" class="boton blanco al-cuadro">Probarlo en el cuadro</button>' : ''}${s.peligro ? '<button type="button" class="boton rojo" data-demo="112">Llamar al 112</button>' : ''}</div></div></div></li>`).join('')}</ul></div>`);
+  });
+  const tabs = $$('.borne');
+  function abreHilo(k, foco) { tabs.forEach((t, i) => { t.setAttribute('aria-selected', i === k); t.tabIndex = i === k ? 0 : -1; }); $$('.panel').forEach((p, i) => { const era = p.hidden; p.hidden = i !== k; if (era && i === k && !quieto.matches) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); }); if (foco) tabs[k].focus({ preventScroll: true }); }
+  tabs.forEach((t, k) => { t.addEventListener('click', () => abreHilo(k)); t.addEventListener('keydown', (e) => { const n = { ArrowRight: (k + 1) % 3, ArrowLeft: (k + 2) % 3, Home: 0, End: 2 }[e.key]; if (n !== undefined) { e.preventDefault(); abreHilo(n, true); } }); });
+  paneles.addEventListener('click', (e) => {
+    if (e.target.closest('.al-cuadro')) { scrollTo({ top: 0, behavior: quieto.matches ? 'auto' : 'smooth' }); if (malo !== null) empieza(); return; }
+    const f = e.target.closest('.fila'); if (!f) return; const s = DATOS.hilos[f.dataset.h].l[f.dataset.s], abre = elegido !== s; elegido = abre ? s : null;
+    $$('.fila').forEach((x) => { const si = abre && x === f; x.setAttribute('aria-expanded', si); x.parentElement.classList.toggle('abierta', si); }); mensaje();
+  });
+
+  /* ---- el mensaje se escribe solo */
+  const texto = () => { const q = elegido ? elegido.m : malo !== null ? `me salta la luz al subir el interruptor ${L[malo].del}` : ''; return q ? `Hola, Quim. ${mayus(q)}. ¿Cuándo puedes venir?` : ''; };
+  function mensaje() { const t = texto(), w = $('.barra .wa'), s = $('small', w); s.hidden = !t; s.textContent = t.replace('Hola, Quim. ', ''); w.classList.toggle('lleno', Boolean(t)); $('.wa-t', w).textContent = t ? 'Enviar por WhatsApp' : 'WhatsApp'; }
+
+  /* ---- antes y después */
+  $$('.comparar').forEach((c) => {
+    const linea = $('.linea', c), tirador = $('[role=slider]', c); let v = 50, dif0 = 0, x0 = 0, id = null, arrastra = false;
+    const sitio = (e) => { const r = c.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+    const pon = (n, suave) => { v = Math.max(0, Math.min(100, n)); c.classList.toggle('suave', Boolean(suave)); c.style.setProperty('--p', `${v}%`); tirador.setAttribute('aria-valuenow', Math.round(v)); };
+    c.addEventListener('pointerdown', (e) => { if (id !== null || e.button) return; id = e.pointerId; x0 = e.clientX; arrastra = false; pon(new DOMMatrix(getComputedStyle(linea).transform).m41 / c.clientWidth * 100); });
+    c.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; if (!arrastra) { if (Math.abs(e.clientX - x0) < 8) return; arrastra = true; dif0 = v - sitio(e); c.setPointerCapture(id); } pon(sitio(e) + dif0); });
+    c.addEventListener('pointerup', (e) => { if (e.pointerId !== id) return; if (!arrastra && !tirador.contains(e.target)) pon(sitio(e), true); id = null; });
+    c.addEventListener('pointercancel', (e) => { if (e.pointerId === id) id = null; });
+    tirador.addEventListener('keydown', (e) => { const n = { ArrowLeft: v - 5, ArrowRight: v + 5, Home: 0, End: 100 }[e.key]; if (n !== undefined) { e.preventDefault(); pon(n, true); } });
+    pon(50);
+  });
+
+  /* ---- apaga al salir */
+  $('.tecla').addEventListener('click', (e) => { const b = e.currentTarget, on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); $('.final').classList.toggle('apagada', !on); $('.al-salir').textContent = on ? 'Apaga al salir' : 'Buenas noches'; });
+
+  /* ---- abierto o cerrado, con la hora de aquí */
+  (() => {
+    const f = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value])), d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(f.weekday), h = Number(f.hour) + Number(f.minute) / 60;
+    const H = [null, [8, 20], [8, 20], [8, 20], [8, 20], [8, 20], [9, 14]], hoy = H[d]; let t;
+    if (hoy && h >= hoy[0] && h < hoy[1]) t = `Abierto ahora. Contesto hasta las ${hoy[1]}\u00a0h.`;
+    else { let n = d, k = 0; if (!(hoy && h < hoy[0])) do { n = (n + 1) % 7; k++; } while (!H[n]); t = `Cerrado ahora. Contesto ${k === 0 ? 'hoy' : k === 1 ? 'mañana' : `el ${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][n]}`} desde las ${H[n][0]}\u00a0h.`; }
+    $('.hoy').textContent = t;
+  })();
+
+  /* ---- la barra de abajo se quita cuando los botones ya están a la vista */
+  if ('IntersectionObserver' in window) { const barra = $('.barra'), vistos = new Set(), o = new IntersectionObserver((l) => { l.forEach((e) => (e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target))); barra.classList.toggle('fuera', vistos.size > 0); }, { rootMargin: '0px 0px -8px' }); $$('.acciones, .tuya').forEach((e) => o.observe(e)); }
+
+  /* ---- la muestra, con otro nombre */
+  $('.pon').addEventListener('submit', (e) => {
+    e.preventDefault(); nombre = $('#miempresa').value.trim().replace(/\s+/g, ' ') || 'Rodalba'; $('#n-voz').textContent = nombre; document.activeElement?.blur(); vez++; tocado = false; arriba = false; malo = null; subidos.fill(false); elegido = null; $$('.fila').forEach((x) => { x.setAttribute('aria-expanded', false); x.parentElement.classList.remove('abierta'); }); marcaToca(null); pinta(); mide(); mensaje();
+    scrollTo({ top: 0, behavior: quieto.matches ? 'auto' : 'smooth' }); let ya = false; const va = () => { if (ya) return; ya = true; removeEventListener('scrollend', va); empieza(); }; if (quieto.matches || scrollY < 40) va(); else { addEventListener('scrollend', va); luego(va, 1700); }
+  });
+
+  /* ---- en la muestra, los botones cuentan qué harían */
+  const DEMO = {
+    llamar: ['Aquí se llama al electricista', 'En la web real, este botón marca el teléfono. En la muestra no llama a nadie.'],
+    112: ['Aquí se llama al 112', 'En la web real, este botón marca el 112. En la muestra no llama a nadie.'],
+    guardar: ['Aquí se guarda el contacto', 'En la web real, el nombre y el teléfono entran en la agenda del móvil con un toque.'],
+    whatsapp: ['Así le llega al electricista', 'En la web real, este botón abre WhatsApp con el mensaje escrito. El cliente solo tiene que enviarlo.'],
+    nil: ['Aquí se escribe a Nil', 'Cuando la muestra esté publicada, este botón abrirá su WhatsApp.'],
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-demo]'); if (!b) return; const [t, p] = DEMO[b.dataset.demo], wa = b.dataset.demo === 'whatsapp'; $('h2', demo).textContent = t; $('.d-p', demo).textContent = p; $('.chat', demo).hidden = !wa; if (wa) $('.globo', demo).textContent = texto() || 'Hola, Quim. Tengo una avería en casa. ¿Cuándo puedes venir?'; demo.showModal(); });
+  demo.addEventListener('click', (e) => { if (e.target === demo) demo.close(); });
+
+  let va; const otra = () => { cancelAnimationFrame(va); va = requestAnimationFrame(mide); }; new ResizeObserver(otra).observe(portada); apaisada.addEventListener('change', otra);
+  mide(); (document.fonts?.ready || Promise.resolve()).then(() => { mide(); pinta(); empieza(); });
+})();
+</script>
+</body>
+</html>

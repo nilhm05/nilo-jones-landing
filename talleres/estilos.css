@@ -1,0 +1,539 @@
+@font-face { font-family: Overpass; src: url(overpass.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --azul: #0B4EA2;        /* placa de taller */
+  --azul-claro: #BBD5F5;  /* piezas dentro del coche */
+  --azul-hondo: #7FA8DB;  /* lo que queda detrás */
+  --azul-medio: #3C74BC;  /* pieza, al pasar por encima */
+  --azul-oscuro: #083E83; /* botón, al pasar por encima */
+  --sombra: #083372;      /* pieza elegida */
+  --sombra-suave: #0833724d;
+  --tinta: #0C1B33;
+  --tinta-suave: #35435A;
+  --cemento: #E4E7E6;
+  --cemento-2: #D3D8D7;
+  --blanco: #fff;
+  --ambar: #FFB000;       /* solo para lo seleccionado */
+  --ambar-suave: #FFB00038;
+  --ambar-medio: #FFB00066;
+  --radio: 10px;
+  --linea: 1.75px;
+  --franja: 0px;
+}
+.con-franja { --franja: 48px; } /* app.js pone su alto de verdad */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding: calc(var(--franja) + 12px) 0 130px; } /* ni bajo la franja ni bajo la barra */
+body { margin: 0; background: var(--cemento); color: var(--tinta); font: 400 17px/1.5 Overpass, "Segoe UI", Arial, sans-serif; }
+h1, h2, h3, p, dl, dd, ol, fieldset, table { margin: 0; padding: 0; }
+h1, h2, h3 { line-height: 1.12; font-weight: 800; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: 26px; }
+h3 { font-size: 20px; }
+a { color: var(--azul); text-underline-offset: .18em; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.ancho { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 16px; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: absolute; left: 12px; top: -80px; z-index: 30; background: var(--blanco); padding: 10px 16px; border-radius: var(--radio); }
+.saltar:focus { top: 8px; }
+
+/* Botones */
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 22px 0; border: 0; border-radius: var(--radio); background: var(--azul); color: var(--blanco); font-weight: 700; line-height: 1.2; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .boton:hover { background: var(--azul-oscuro); } }
+.borrar { background: none; border: 0; padding: 10px 4px; min-height: 44px; color: var(--azul); text-decoration: underline; text-underline-offset: .18em; }
+
+/* Franja de la muestra */
+.franja { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 8px 16px; min-height: var(--franja); padding: 4px 12px; background: var(--tinta); color: var(--blanco); font-size: 14px; line-height: 1.2; }
+.franja p { padding-top: 3px; }
+.franja p:only-child, .franja span { text-wrap: balance; }
+.franja p:not(:only-child) { font-size: 15px; }
+.franja span { display: inline-block; }
+.franja a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 12px 0; border-radius: 8px; background: var(--blanco); color: var(--tinta); font-weight: 700; text-decoration: none; }
+.franja a:focus-visible { outline-color: var(--blanco); }
+
+/* Cabecera */
+.cabecera .ancho { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding-block: 12px; }
+.nombre { font-size: 25px; font-weight: 800; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
+.nombre img { display: block; margin-bottom: 7px; max-height: 48px; max-width: 200px; }
+.oficio { font-size: 16px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.estado { margin-top: 3px; font-size: 16.5px; line-height: 1.3; min-height: 1.3em; }
+.estado strong { font-weight: 700; }
+.estado span { display: inline-block; }
+.estado strong::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border: 2px solid var(--azul); border-radius: 50%; }
+.estado[data-abierto="true"] strong::before { background: var(--azul); }
+.idiomas { display: grid; justify-items: end; font-size: 15px; line-height: 1.2; }
+.idiomas > * { position: relative; display: flex; align-items: center; min-height: 30px; }
+.idiomas a::after { content: ""; position: absolute; inset: -8px -10px; } /* sitio para el dedo */
+.idiomas span, .idiomas i { color: var(--tinta-suave); font-style: normal; }
+.idiomas i { display: none; }
+.cabecera .boton { display: none; }
+
+/* La placa y el coche */
+.averia { padding-inline: 8px; }
+.placa { position: relative; background: var(--azul); color: var(--blanco); border-radius: 18px; padding: 24px 14px 18px; overflow: hidden; }
+.placa::after { content: ""; position: absolute; inset: 6px; border: 2.5px solid var(--blanco); border-radius: 13px; box-shadow: 0 0 0 12px var(--azul); pointer-events: none; }
+.placa h2 { font-size: clamp(31px, 9.2vw, 38px); padding-inline: 8px; }
+.placa .intro { margin-top: 6px; padding-inline: 8px; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
+/* La foto llena la placa de lado a lado. Arriba, su fondo es el azul de la placa: el título y el coche comparten estudio.
+   Detrás está ese mismo estudio vacío: al elegir una parte se va la foto y queda el plano sobre el mismo fondo. */
+.placa::after { z-index: 1; } /* el marco, siempre encima de la foto */
+.visor { position: relative; isolation: isolate; overflow: hidden; margin: 4px -14px -18px; background: #22364a url(fotos/coche-fondo.webp) no-repeat; background-size: 120.43% 143.73%; background-position: 52.63% 59.13%; }
+.visor::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 20px; background: linear-gradient(var(--azul), #0b4ea200); pointer-events: none; } /* de cerca, el corte con el título no se nota */
+.coche { display: block; width: 100%; height: auto; aspect-ratio: 1116 / 526; scroll-margin-top: calc(var(--franja) + 10px); }
+.coche :is(.guia, .trazo, .pasada path, .efecto *) { vector-effect: non-scaling-stroke; }
+.coche :is(.guia, .toque, .trazo, .pasada path, .efecto *, .plano, .trazos) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.de-foto, .plano, .elegida, .trazo { transition: opacity .35s; }
+.coche .trazo { stroke: var(--ambar); stroke-width: 2.25px; opacity: 0; }
+.coche .pieza.encima .trazo { stroke: var(--blanco); opacity: 1; }
+.coche .pieza.luz .trazo { stroke: var(--ambar); opacity: 1; }
+.coche .pieza.foco .trazo { stroke-width: 3.5px; }
+.por-dentro { display: none; }
+.trazos { stroke: #dbe8fa; }
+.sombras { display: none; opacity: 0; transition: opacity .3s; pointer-events: none; }
+
+/* El plano. --g es el grosor de las líneas según lo cerca que esté la cámara: lo pone efectos.js. */
+.plano { --masa: #0a3a7a; stroke: #cfe0f7; opacity: 0; visibility: hidden; pointer-events: none; }
+.masa { fill: var(--masa); stroke: none; }
+.asientos { opacity: .4; }
+.otra { opacity: .3; }
+.gomas, .llantas { opacity: .6; }
+.elegida { --masa: #07224a; stroke: var(--ambar); display: none; }
+.con-plano:has(.zona[aria-pressed="true"]) .de-foto { opacity: 0; }
+.con-plano:has(.zona[aria-pressed="true"]) .plano { opacity: 1; visibility: visible; }
+.con-plano:has(.zona[data-zona="frenos"][aria-pressed="true"]) .llantas { display: none; } /* sin llanta delante, el disco se ve entero */
+/* La parte que se mira, en ámbar. Si en otra ya hay algo marcado, se queda en ámbar flojo. */
+.con-plano:has(.zona[data-zona="carroceria"].luz) .elegida[data-de-pieza="carroceria"],
+.con-plano:has(.zona[data-zona="motor"].luz) .elegida[data-de-pieza="motor"],
+.con-plano:has(.zona[data-zona="luces"].luz) .elegida[data-de-pieza="luces"],
+.con-plano:has(.zona[data-zona="ruedas"].luz) .elegida[data-de-pieza="ruedas"],
+.con-plano:has(.zona[data-zona="escape"].luz) .elegida[data-de-pieza="escape"],
+.con-plano:has(.zona[data-zona="aire"].luz) .elegida[data-de-pieza="aire"],
+.con-plano:has(.zona[data-zona="frenos"].luz) .elegida[data-de-pieza="frenos"] { display: inline; opacity: .42; }
+.con-plano:has(.zona[data-zona="carroceria"][aria-pressed="true"]) .elegida[data-de-pieza="carroceria"],
+.con-plano:has(.zona[data-zona="motor"][aria-pressed="true"]) .elegida[data-de-pieza="motor"],
+.con-plano:has(.zona[data-zona="luces"][aria-pressed="true"]) .elegida[data-de-pieza="luces"],
+.con-plano:has(.zona[data-zona="ruedas"][aria-pressed="true"]) .elegida[data-de-pieza="ruedas"],
+.con-plano:has(.zona[data-zona="escape"][aria-pressed="true"]) .elegida[data-de-pieza="escape"],
+.con-plano:has(.zona[data-zona="aire"][aria-pressed="true"]) .elegida[data-de-pieza="aire"],
+.con-plano:has(.zona[data-zona="frenos"][aria-pressed="true"]) .elegida[data-de-pieza="frenos"] { display: inline; opacity: 1; }
+.zona { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.coche .zona .toque { fill: transparent; fill-rule: evenodd; stroke: none; }
+.coche .zona .toque.de-plano, .con-plano:has(.zona[aria-pressed="true"]) .zona .toque { pointer-events: none; }
+.con-plano:has(.zona[aria-pressed="true"]) .zona .toque.de-plano { pointer-events: auto; }
+.coche .sobre { display: none; fill: transparent; stroke: none; } /* sitio para el dedo y el ratón alrededor del rótulo */
+.rotulo, .guia { display: none; }
+
+/* Elegir zona y síntomas */
+.elegir { padding: 14px 8px 0; }
+.opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.opciones + .opciones { margin-top: 14px; }
+.opcion { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 10px 0; border: 2px solid var(--blanco); border-radius: var(--radio); background: var(--blanco); font-size: 16px; font-weight: 600; line-height: 1.1; }
+@media (hover: hover) and (pointer: fine) { .opcion:hover { border-color: var(--azul); } }
+.opcion.luz { border-color: var(--ambar); }
+.opcion[aria-pressed="true"] { background: var(--ambar); }
+.cuenta { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin: -4px -4px 0 8px; padding-top: 3px; border-radius: 11px; background: var(--tinta); color: var(--blanco); font-size: 13px; font-weight: 700; line-height: 1; }
+.lado { padding: 18px 8px 0; }
+.panel { min-width: 0; border: 0; }
+#paneles { display: flex; flex-direction: column; }
+#paneles:has(.panel:not([hidden]), .aviso:not([hidden])) { margin-bottom: 26px; }
+.panel legend { padding: 0; margin-bottom: 10px; line-height: 1.3; }
+.panel legend strong { margin-right: 6px; font-size: 20px; font-weight: 800; }
+.sintomas { display: grid; gap: 6px; }
+.sintoma { position: relative; display: flex; align-items: center; min-height: 48px; padding: 6px 14px 4px 50px; border-radius: var(--radio); background: var(--blanco); cursor: pointer; line-height: 1.25; }
+.sintoma input { appearance: none; position: absolute; left: 14px; top: 50%; width: 24px; height: 24px; margin: -12px 0 0; border: 2px solid var(--tinta); border-radius: 6px; background: var(--blanco); cursor: pointer; }
+.sintoma input:checked { background: var(--ambar); }
+.sintoma input:checked::after { content: ""; position: absolute; left: 6px; top: 1px; width: 7px; height: 13px; border: solid var(--tinta); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.sintoma:has(input:checked) { font-weight: 700; }
+.sintoma input:focus-visible { outline-offset: 2px; }
+.aviso { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 8px; padding: 12px 14px; border: 2px solid var(--tinta); border-radius: var(--radio); line-height: 1.35; }
+.aviso.de-otra, .aviso.previo { order: -1; margin: 0 0 16px; }
+.aviso.peligro { background: var(--tinta); color: var(--blanco); font-weight: 600; }
+.aviso-llamar { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 16px 0; border: 0; border-radius: 8px; background: var(--azul); color: var(--blanco); font-weight: 700; text-decoration: none; }
+.aviso.peligro .aviso-llamar { background: var(--blanco); color: var(--tinta); }
+.aviso.peligro .aviso-llamar:focus-visible { outline-color: var(--blanco); }
+textarea, .campo input { display: block; width: 100%; padding: 12px 14px 9px; border: 2px solid #7D8A95; border-radius: var(--radio); background: var(--blanco); font-size: 17px; }
+textarea { resize: vertical; }
+textarea::placeholder, input::placeholder { color: #5C6875; opacity: 1; }
+
+/* Mensaje */
+.mensaje h2 { font-size: 20px; }
+.chat { margin-top: 10px; padding: 16px 14px; border-radius: var(--radio); background: var(--cemento-2); }
+.burbuja { position: relative; width: fit-content; max-width: 94%; min-height: 44px; margin-left: auto; padding: 11px 14px 8px; border-radius: 12px 0 12px 12px; background: #D8FDD2; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.burbuja::after { content: ""; position: absolute; top: 0; right: -9px; border: solid transparent; border-width: 0 10px 11px 0; border-top: 11px solid #D8FDD2; border-bottom: 0; }
+.recibido .burbuja { margin-left: 0; border-radius: 0 12px 12px 12px; background: var(--blanco); }
+.recibido .burbuja::after { right: auto; left: -9px; border-width: 11px 0 0 10px; border-color: var(--blanco) transparent transparent; }
+.quien { margin-bottom: 8px; font-weight: 700; font-size: 15px; }
+.campo { display: block; margin-top: 14px; }
+.campo span { display: block; margin-bottom: 4px; font-weight: 600; font-size: 16px; }
+.campo em { font-style: normal; font-weight: 400; }
+.enviar { width: 100%; min-height: 54px; margin-top: 12px; font-size: 18px; }
+.mensaje .borrar { display: block; margin: 4px auto 0; }
+
+/* Qué hacemos: cada servicio con su foto. Sin foto, solo letra */
+main > section + section { margin-top: 64px; }
+.hacemos h2, .trabajo h2, .local h2 { margin-bottom: 20px; }
+.hacemos h2:has(+ .toca) { margin-bottom: 6px; }
+.toca { margin-bottom: 22px; color: var(--tinta-suave); }
+.servicios { display: grid; gap: 18px 32px; margin: 0; padding: 0; list-style: none; }
+.servicios + .servicios { margin-top: 28px; }
+.servicios h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.008em; }
+.servicios p { color: var(--tinta-suave); line-height: 1.4; }
+.servicios.piezas { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
+.piezas li { position: relative; min-width: 0; }
+.piezas .foto { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 11px; border-radius: var(--radio); background: var(--cemento-2); transition: box-shadow .16s; }
+.piezas li.luz .foto { box-shadow: 0 0 0 4px var(--ambar); }
+.piezas h3 { font-size: 18px; margin-bottom: 3px; overflow-wrap: break-word; }
+.piezas p { font-size: 16px; line-height: 1.35; }
+.piezas button { padding: 0; border: 0; background: none; font-weight: inherit; letter-spacing: inherit; text-align: left; }
+.piezas button::after { content: ""; position: absolute; inset: -6px; border-radius: 14px; } /* se toca toda la ficha */
+.piezas button:focus-visible { outline: none; }
+.piezas button:focus-visible::after { outline: 3px solid var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .piezas li:hover h3 { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* La portada: el cielo empieza en la cabecera; el nombre y, delante, el edificio con el cielo recortado. */
+.cabecera { background: #CFE0EE; }
+.sola { max-width: 1240px; padding-inline: 8px; }
+.escena { position: relative; isolation: isolate; overflow: hidden; margin: 0; background: linear-gradient(#CFE0EE, #E9F1F6 62%); }
+/* Sin foto: el nombre solo, en blanco sobre el azul */
+.con-azul .cabecera, .sin-foto, .entera { background: var(--azul); color: var(--blanco); }
+.con-azul .cabecera :is(a, span, i) { color: inherit; }
+.con-azul .cabecera .boton { background: var(--blanco); color: var(--azul); }
+.con-azul .grande { color: inherit; }
+.sin-foto .grande { padding-bottom: calc(46px + .15em); } /* el rabo de una «g» no toca la tarjeta blanca */
+/* El tamaño del nombre, según lo que ocupa (lo dice pagina.js). app.js lo afina con la letra ya cargada */
+.escena { --px: min((100vw - 32px) / var(--movil), clamp(96px, 40svh, 190px) / (var(--lineas) * .84), 104px); --aire: var(--aire-movil); --ancha: 118vw; }
+.escena.suya { --ancha: 100vw; }
+.edificio { --sube: calc(var(--px) * (var(--aire) - .17) - var(--ancha) * var(--raya)); }
+/* La foto sin recortar va entera: si no cabe de alto, se hace más pequeña sobre el azul */
+.entera .edificio img { object-fit: contain; max-height: max(170px, calc(100svh - var(--franja) - 400px)); }
+.entera .edificio { --sube: calc(var(--px) * .13); }
+.grande { padding: max(26px, calc(var(--px) * var(--tilde) + 10px)) 16px 0; color: var(--azul); font-size: var(--px); font-weight: 800; line-height: .84; letter-spacing: -.035em; text-align: center; overflow-wrap: anywhere; will-change: transform; }
+.grande span { display: block; white-space: nowrap; }
+.edificio { position: relative; width: 118%; margin: var(--sube) -9% 0; }
+.edificio img { display: block; width: 100%; height: auto; }
+.edificio svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.edificio text { fill: var(--blanco); font-weight: 800; letter-spacing: .01em; }
+/* La de un cliente, sin cortarle los lados. Si no está recortada, sin nada encima; en el ordenador se recorta a 16:9 */
+.suya .edificio { width: 100%; margin-inline: 0; }
+/* Lo primero que se busca: si está abierto y dónde. Va montado sobre la calle */
+.recibo { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; width: calc(100% - 16px); max-width: 1208px; margin: -22px auto 0; padding: 18px 20px 17px; border-radius: 18px; background: var(--blanco); font-size: 16.5px; line-height: 1.35; }
+.recibo::after { content: ""; position: absolute; inset: 6px; border: 2.5px solid var(--tinta); border-radius: 13px; pointer-events: none; }
+.recibo .estado { margin: 0 0 2px; font-size: 18px; }
+.recibo .boton { padding-inline: 16px; }
+.recibo .estado:empty { min-height: 2.7em; } /* su sitio, para que nada se mueva cuando se rellene */
+@media (scripting: none) { .recibo .estado { display: none; } } /* sin JavaScript no se sabe si está abierto */
+/* En el móvil, si está abierto se ve sin bajar: la tarjeta se monta más sobre la fachada y la foto se recorta por abajo */
+@media (max-width: 699px) {
+  .escena:not(.sin-foto):not(.entera) { max-height: max(280px, calc(100svh - var(--franja) - 130px)); }
+  .escena:not(.sin-foto):not(.entera) + .recibo { margin-top: -56px; }
+}
+@media (max-width: 699px) and (max-height: 620px) { .escena:not(.sin-foto):not(.entera) { max-height: max(250px, calc(100svh - var(--franja) - 190px)); } }
+/* Al abrir, el nombre sube por detrás del tejado. Va aquí y no en el código para que empiece a la vez que se ve */
+@media (prefers-reduced-motion: no-preference) {
+  .escena:not(.sin-foto):not(.entera) .grande { animation: salir .9s cubic-bezier(.23, 1, .32, 1) backwards; }
+}
+@keyframes salir { from { transform: translateY(.92em); } }
+.recibo .nota-google a { padding: 8px 0 4px; min-height: 36px; }
+.averia { margin-top: 14px; }
+
+/* El cartel de la puerta: la placa azul, en blanco */
+.cartel { position: relative; padding: 26px 22px 26px; border-radius: 18px; background: var(--blanco); }
+.cartel::after { content: ""; position: absolute; inset: 6px; border: 2.5px solid var(--tinta); border-radius: 13px; pointer-events: none; }
+.cartel h2 { font-size: 20px; }
+.ahora { margin-top: 5px; font-size: 18px; line-height: 1.35; }
+.ahora strong { font-weight: 800; }
+.horario { width: calc(100% + 16px); margin: 10px -8px 0; border-collapse: separate; border-spacing: 0 2px; font-variant-numeric: tabular-nums; }
+.horario th, .horario td { padding: 9px 8px 5px; text-align: left; vertical-align: top; font-weight: 700; }
+.horario th { font-size: 17px; line-height: 1.25; padding-top: 14px; }
+.horario td { width: 1%; font-size: 28px; line-height: 1.16; font-weight: 800; letter-spacing: -.015em; }
+.horario td span { display: block; white-space: nowrap; }
+.horario .hoy > * { background: var(--azul); color: var(--blanco); }
+.horario .hoy > th { border-radius: 8px 0 0 8px; }
+.horario .hoy > td { border-radius: 0 8px 8px 0; }
+.es-hoy:empty { display: none; }
+.es-hoy { display: table; margin-top: 5px; padding: 4px 9px 1px; border-radius: 5px; background: var(--blanco); color: var(--azul); font-size: 15px; font-weight: 800; line-height: 1.2; }
+.hoy-cerrado { margin: 14px -8px 0; padding: 12px 12px 9px; border-radius: 8px; background: var(--azul); color: var(--blanco); font-size: 18px; line-height: 1.3; }
+.hoy-cerrado span { display: block; }
+.sitio { display: grid; justify-items: start; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 2.5px solid var(--tinta); }
+/* La nota de Google */
+.nota-google { font-size: 17px; line-height: 1.3; }
+.nota-google a { display: inline-block; min-height: 44px; padding: 12px 0 8px; }
+.nota-google strong { font-weight: 800; }
+address { font-style: normal; font-size: 20px; font-weight: 700; line-height: 1.35; }
+
+/* Cómo trabajamos: tres paradas en la línea blanca pintada en el suelo */
+.pasos { position: relative; display: grid; gap: 30px; list-style: none; }
+.pasos::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 0; width: 7px; background: var(--blanco); }
+.pasos li { position: relative; padding-left: 38px; }
+.pasos li::before { content: ""; position: absolute; left: 0; top: 2px; width: 19px; height: 19px; border: 5px solid var(--blanco); border-radius: 50%; background: var(--azul); }
+.cuando { color: var(--tinta-suave); font-weight: 600; font-size: 16px; line-height: 1.4; }
+.pasos h3 { margin: 2px 0 5px; }
+.ley { margin-top: 26px; font-size: 15px; max-width: 68ch; text-wrap: pretty; }
+
+/* El taller: una foto grande y las demás alrededor */
+.fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fotos > * { position: relative; min-width: 0; aspect-ratio: 4 / 3; border-radius: var(--radio); overflow: hidden; }
+.fotos > :first-child, .fotos[data-n="2"] > *, .fotos[data-n="4"] > :last-child { grid-column: 1 / -1; }
+.fotos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.local .suya { margin: -6px 0 24px; max-width: 62ch; }
+.local .frase { margin-bottom: 12px; font-size: 22px; font-weight: 700; line-height: 1.28; letter-spacing: -.01em; text-wrap: balance; }
+.marcos { display: grid; gap: 10px; }
+.marcos > * { position: relative; overflow: hidden; margin: 0; border-radius: var(--radio); aspect-ratio: 4 / 3; background: var(--cemento-2); }
+.marcos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Preguntas */
+.dudas h2 { margin-bottom: 10px; }
+.preguntas details { border-bottom: 1px solid #B9C1C2; }
+.preguntas details:last-child { border-bottom: 0; }
+.preguntas summary { position: relative; padding: 14px 40px 12px 0; font-size: 18px; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none; }
+.preguntas summary::-webkit-details-marker { display: none; }
+.preguntas summary::after { content: ""; position: absolute; right: 8px; top: 20px; width: 9px; height: 9px; border: solid var(--azul); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.preguntas [open] summary::after { top: 25px; transform: rotate(225deg); }
+.preguntas details p { padding: 0 24px 18px 0; max-width: 62ch; }
+
+/* Para el dueño, solo en la muestra. En tinta, como la franja de arriba: ahí habla Nil, no el taller */
+.dueno { margin-top: 72px; padding: 44px 0 46px; background: var(--tinta); color: var(--blanco); }
+.dueno h2 { font-size: 32px; }
+.unica { max-width: 30em; margin-top: 12px; font-size: 19px; line-height: 1.42; text-wrap: pretty; }
+.prueba { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 30px; }
+.prueba label { flex: 1 0 100%; line-height: 1.4; }
+.prueba input { flex: 1; min-width: 0; min-height: 52px; padding: 5px 14px 0; border: 2px solid var(--blanco); border-radius: var(--radio); background: transparent; font-size: 18px; font-weight: 600; }
+.prueba input::placeholder { color: #A9B6CC; font-weight: 400; }
+.prueba button { min-height: 52px; padding: 4px 18px 0; border: 0; border-radius: var(--radio); background: var(--blanco); color: var(--tinta); font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { .prueba button:hover { background: var(--azul-claro); } }
+.trato { display: grid; gap: 14px; margin: 18px 0 26px; font-size: 18px; line-height: 1.4; text-wrap: pretty; }
+.trato p:first-child { font-size: 22px; line-height: 1.32; }
+.trato strong { font-weight: 800; }
+.boton.claro { background: var(--blanco); color: var(--tinta); }
+@media (hover: hover) and (pointer: fine) { .boton.claro:hover { background: var(--azul-claro); } }
+.dueno :focus-visible { outline-color: var(--blanco); }
+
+/* Lo último en la web de un taller: su nombre y cómo llamar, escribir o llegar */
+.cierre { margin-top: 72px; padding: 52px 0 48px; background: var(--tinta); color: var(--blanco); }
+.cierre h2 { font-size: clamp(42px, 12vw, 108px); line-height: .92; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+.vias { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 20px; }
+.vias .boton { min-height: 56px; font-size: 20px; }
+.cierre address a { display: inline-block; min-height: 44px; padding: 12px 0 8px; color: inherit; }
+.cierre :focus-visible { outline-color: var(--blanco); }
+
+.pie { margin-top: 64px; padding: 24px 0 104px; background: var(--cemento-2); font-size: 15px; }
+.dueno + .pie, .cierre + .pie { margin-top: 0; }
+.pie.vacio { padding-top: 0; background: var(--tinta); }
+.pie summary { padding: 10px 0; cursor: pointer; }
+.pie details p { max-width: 68ch; }
+
+/* Barra fija del móvil */
+.barra { position: fixed; inset: auto 0 0; z-index: 15; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); background: var(--cemento); border-top: 2px solid var(--blanco); }
+.barra > * { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 8px 0; border: 2px solid var(--azul); border-radius: var(--radio); background: var(--blanco); color: var(--azul); font-weight: 700; text-decoration: none; }
+.barra .tira { grid-column: 1 / -1; justify-content: flex-start; min-height: 40px; padding: 4px 12px 0; border: 0; border-radius: 10px 0 10px 10px; background: #D8FDD2; color: var(--tinta); font-weight: 600; font-size: 15px; }
+.tira span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra .principal { background: var(--azul); color: var(--blanco); }
+
+/* Ventana que explica la muestra */
+dialog { width: min(460px, calc(100vw - 24px)); padding: 24px 20px 14px; border: 0; border-radius: 16px; background: var(--cemento); color: var(--tinta); }
+dialog h2:focus { outline: none; }
+dialog::backdrop { background: #0c1b33b8; }
+#demo-texto { margin: 14px 0 18px; }
+.demo-botones { position: sticky; bottom: -14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 -20px -14px; padding: 10px 20px 14px; background: var(--cemento); }
+
+@media (max-width: 339px) { .horario td { font-size: 25px; } }
+@media (max-width: 599px) {
+  :root { --linea: 1.35px; }
+}
+
+@media (min-width: 600px) {
+  .nombre { font-size: 28px; }
+  .estado { font-size: 18px; }
+  .idiomas { display: flex; font-size: 16px; }
+  .idiomas > * { min-height: 44px; }
+  .idiomas i { display: flex; margin-inline: 8px; }
+  .averia, .sola { padding-inline: 16px; }
+  .placa { padding: 34px 32px 28px; }
+  .placa h2 { font-size: 46px; padding: 0; }
+  .placa .intro { padding: 0; font-size: 19px; }
+  .visor { margin: 16px -32px -28px; }
+  .visor::before { display: none; }
+  .coche { aspect-ratio: 1160 / 652; }
+  .visor { background-size: 115.86% 115.95%; background-position: 53.26% 88.46%; }
+  .sombras { display: block; }
+  .cerca .sombras { opacity: 1; }
+  .cerca .con-plano .zona .toque.de-plano { pointer-events: none !important; } /* de cerca se cambia de parte con los rótulos */
+  .guia, .rotulo, .coche .sobre { display: block; }
+  .coche .guia { stroke: #ffffffb3; stroke-width: 1.25px; transition: opacity .25s; }
+  .coche .punta { fill: var(--blanco); stroke: none; }
+  .con-plano:has(.zona[aria-pressed="true"]) .guia { opacity: 0; } /* en el plano, los rótulos hacen de menú y no señalan */
+  .rotulo { fill: var(--blanco); font-size: 29px; font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .zona:hover .rotulo { text-decoration: underline; text-underline-offset: 5px; } }
+  .zona:focus-visible .rotulo { text-decoration: underline; text-underline-offset: 5px; }
+  .zona:focus-visible .rotulo { outline: 3px solid var(--blanco); outline-offset: 4px; }
+  .coche .zona.luz .guia { stroke: var(--ambar); }
+  .coche .zona.luz .punta { fill: var(--ambar); }
+  .zona.luz .rotulo { fill: var(--ambar); }
+  .coche .zona[aria-pressed="true"] .rotulo { font-weight: 800; }
+  .partes { display: none; } /* ya lo dicen los rótulos del coche */
+  .opciones + .opciones { margin-top: 0; }
+  .elegir, .lado { padding-inline: 0; }
+  .sintomas { grid-template-columns: 1fr 1fr; }
+
+  main > section + section { margin-top: 88px; }
+  .servicios { grid-template-columns: 1fr 1fr; gap: 24px 32px; }
+  .servicios + .servicios { margin-top: 36px; }
+  .cartel { padding: 40px 44px 42px; }
+  .cartel::after { inset: 8px; border-width: 3px; border-radius: 12px; }
+  .horario { width: calc(100% + 32px); margin: 16px -16px 0; }
+  .horario th, .horario td { padding: 13px 16px 7px; vertical-align: middle; }
+  .horario th { font-size: 23px; }
+  .horario td { font-size: 34px; }
+  .es-hoy { display: inline-block; margin: 0; font-size: 17px; vertical-align: 2px; }
+  .hoy-cerrado { margin: 18px -16px 0; padding: 15px 16px 11px; font-size: 23px; }
+  .hoy-cerrado span { display: inline; }
+  .sitio { grid-template-columns: 1fr auto; align-items: center; margin-top: 24px; padding-top: 26px; border-top-width: 3px; }
+  address { font-size: 24px; }
+  .fotos { gap: 12px; }
+  .dueno { margin-top: 96px; padding: 64px 0 68px; }
+  .dueno h2 { font-size: 40px; }
+  .trato { font-size: 19px; }
+  .trato p:first-child { font-size: 26px; }
+}
+
+@media (min-width: 700px) {
+  .servicios.piezas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 20px; }
+  .piezas h3 { font-size: 20px; }
+  .marcos { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .local .frase { font-size: 28px; }
+  .edificio { width: 104%; margin-inline: -2%; }
+  /* La misma cuenta que app.js: en una línea, o en las del móvil si así sale más grande */
+  /* app.js se queda con dos o tres líneas solo si el nombre sale más de un 6 % mayor: eso hacen --p2 y --px */
+  .escena { --ancho: calc(min(100vw, 1560px) - 96px); --alto: clamp(96px, 40svh, 260px); --aire: var(--aire-ancho);
+    --c1: min(var(--ancho) / var(--todo), var(--alto) / .84, 230px);
+    --c2: min(var(--ancho) / var(--w2), var(--alto) / 1.68, 230px);
+    --c3: min(var(--ancho) / var(--w3), var(--alto) / 2.52, 230px);
+    --p2: max(var(--c1), min(var(--c2), (var(--c2) - var(--c1) * 1.06) * 1000 + var(--c1)));
+    --px: max(var(--p2), min(var(--c3), (var(--c3) - var(--p2) * 1.06) * 1000 + var(--p2))); }
+  .escena.entera { --alto: clamp(96px, 30svh, 230px); }
+  .grande:not(.medido) { text-wrap: balance; }
+  .grande:not(.medido) span { display: inline; }
+  .grande { padding-top: max(38px, calc(var(--px) * var(--tilde) + 10px)); }
+  .entera .edificio img { max-height: max(240px, calc(68svh - var(--franja) - 135px)); }
+  .recibo .estado:empty { min-height: 1.35em; }
+  .recibo { width: calc(100% - 32px); margin-top: -44px; padding: 26px 34px 24px; font-size: 19px; }
+  .recibo .estado { font-size: 22px; }
+  .averia { margin-top: 28px; }
+  .franja, .franja p:not(:only-child) { font-size: 16px; }
+  .franja a { min-height: 38px; }
+}
+
+@media (min-width: 760px) {
+  .rotulo { font-size: 24px; }
+  .pasos { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .pasos::before { left: 0; right: 0; top: 40px; bottom: auto; width: auto; height: 7px; }
+  .pasos li { padding: 66px 0 0; }
+  .pasos li::before { top: 34px; }
+  .cuando { position: absolute; top: 0; left: 0; font-size: 18px; }
+  .cierre .ancho { display: grid; grid-template-columns: auto 1fr; gap: 0 52px; align-items: center; }
+  .cierre h2 { grid-column: 1 / -1; margin-bottom: 28px; }
+  .cierre .vias { margin: 0; }
+}
+
+@media (min-width: 1040px) {
+  html { scroll-padding-bottom: 12px; }
+  .pie { padding-bottom: 28px; }
+  .barra { display: none; }
+  .cabecera .ancho { grid-template-columns: minmax(0, 1fr) auto auto; gap: 28px; padding-block: 18px 16px; }
+  .cabecera .boton { display: inline-flex; }
+  h2 { font-size: 34px; }
+  /* La columna del mensaje mide lo mismo que la placa: el chat ocupa lo que sobra */
+  .averia { display: grid; grid-template-columns: minmax(0, 1fr) 352px; grid-template-rows: auto 1fr; gap: 0 28px; }
+  .placa { grid-area: 1 / 1 / span 2; align-self: start; position: sticky; top: calc(var(--franja) + 12px); }
+  .elegir { grid-area: 1 / 2; padding-top: 0; }
+  .lado { grid-area: 2 / 2; display: flex; flex-direction: column; padding-top: 20px; }
+  .mensaje { flex: 1; display: flex; flex-direction: column; }
+  .chat { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 104px; }
+  .sintomas { grid-template-columns: 1fr; }
+  .rotulo { font-size: 28px; }
+
+  main > section + section { margin-top: 112px; }
+  .hacemos h2, .trabajo h2, .local h2 { margin-bottom: 30px; }
+  .servicios { grid-template-columns: repeat(4, 1fr); gap: 32px 28px; }
+  .servicios + .servicios { margin-top: 44px; }
+  .oficio { font-size: 17px; }
+  .edificio { width: 100%; margin-inline: 0; }
+  .escena, .escena.suya { --ancha: min(100vw, 1560px); }
+  /* Que en la primera pantalla quepan el nombre, el taller y si está abierto */
+  /* La foto sin recortar va entera: con un tope de alto se quedaba sin la parte de abajo y sin su rótulo */
+  .escena:not(.sin-foto):not(.entera) { max-height: max(420px, calc(100svh - var(--franja) - 120px)); }
+  .averia { margin-top: 56px; }
+  /* El cartel, tumbado: si está abierto, el horario y la dirección, uno al lado del otro */
+  .cartel { display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(min-content, 1.45fr) fit-content(30%); column-gap: 44px; padding: 38px 48px 34px; }
+  .cartel h2 { grid-area: 2 / 1; font-size: 26px; }
+  .ahora, .hoy-cerrado { grid-area: 3 / 1; }
+  .ahora { font-size: 20px; }
+  .horario { grid-area: 1 / 2 / span 4; align-self: center; margin-block: 0; }
+  .horario th { padding-top: 12px; font-size: 18px; }
+  .horario td { font-size: 27px; }
+  .sitio { grid-area: 1 / 3 / span 4; grid-template-columns: 1fr; align-content: center; gap: 16px; margin: 0; padding: 0 0 0 44px; border: 0; border-left: 3px solid var(--tinta); }
+  .fotos { grid-template-columns: 2.06fr 1fr; gap: 16px; }
+  .fotos > :first-child { grid-area: 1 / 1 / span 2; }
+  .fotos[data-n="1"], .fotos[data-n="2"] { grid-template-columns: 1fr 1fr; }
+  .fotos[data-n="2"] > *, .fotos[data-n="1"] > * { grid-area: auto; }
+  .fotos[data-n="4"], .fotos[data-n="5"] { grid-template-columns: 2.06fr 1fr 1fr; }
+  .fotos[data-n="4"] > :last-child { grid-column: 2 / -1; aspect-ratio: auto; }
+  .dudas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 0 28px; }
+  .preguntas details:first-child summary { padding-top: 4px; }
+  .preguntas details:first-child summary::after { top: 10px; }
+  .preguntas details[open]:first-child summary::after { top: 15px; }
+  .preguntas summary { font-size: 20px; }
+  .dueno .ancho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: auto auto auto 1fr auto; gap: 0 28px; align-items: start; }
+  .dueno h2 { font-size: 46px; }
+  .unica { grid-area: 2 / 1; margin-top: 18px; }
+  .prueba { grid-area: 3 / 1; margin: 30px 0 0; }
+  .trato { grid-area: 1 / 2 / span 4; margin: 6px 0 0; }
+  .dueno .boton { grid-area: 5 / 2; justify-self: start; margin-top: 28px; }
+}
+@media (min-width: 1160px) {
+  .placa { padding: 36px 40px 30px; }
+  .visor { margin: 14px -40px -30px; }
+  .placa h2 { font-size: 56px; }
+  .rotulo { font-size: 23px; }
+}
+/* En pantallas muy anchas, la portada es un cuadro: la foto no llega de lado a lado sin perder las puertas */
+@media (min-width: 1600px) {
+  html:not(.con-azul) .cabecera { background: none; }
+  .escena:not(.sin-foto) { max-width: 1560px; margin-inline: auto; border-radius: 22px; }
+}
+
+/* Al tocarlo, responde. Las partes del coche no encogen: ya cambian de color. */
+a, button, .sintoma { touch-action: manipulation; }
+button, .boton, .aviso-llamar, .franja a, .barra > a, .idiomas a, .piezas li { transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+:is(button, .boton, .aviso-llamar, .franja a, .barra > a, .idiomas a, .piezas li):active { transform: scale(.97); }
+.piezas button:active { transform: none; } /* encoge la ficha entera, no solo el título */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  /* Sin escala: se oscurece el fondo, sea del color que sea. */
+  :is(button, .boton, .aviso-llamar, .franja a, .barra > a, .idiomas a, .piezas li):active { transform: none; box-shadow: inset 0 0 0 100px #0c1b3333; }
+  .idiomas a:active, .piezas li:active { border-radius: 8px; }
+  .piezas button:active { box-shadow: none; }
+}
+
+/* El coche reacciona (efectos.js). En ámbar, como todo lo que está seleccionado. */
+.efecto { opacity: 0; transition: opacity .3s; }
+.efecto, .pasada { pointer-events: none; }
+.con-plano:has(.zona[aria-pressed="true"]) .efecto { opacity: .42; }
+.con-plano:has(.zona[aria-pressed="true"]) .efecto.actual { opacity: 1; }
+.coche .efecto :is(path, circle, ellipse, rect) { stroke: var(--ambar); stroke-width: 2.25px; }
+.coche .efecto use { --masa: #07224a; fill: none; stroke: var(--ambar); stroke-width: calc(1.7px * var(--g, 1)); }
+.coche .efecto .lleno { fill: var(--ambar); stroke-width: 1px; }
+.coche .efecto .tapa { fill: #07224a; stroke-width: 2px; }
+.coche .efecto .antes { stroke-dasharray: .5 5; } /* en puntos, lo que falta */
+.coche .efecto .haz { fill: var(--ambar-medio); stroke: none; }
+.coche .efecto .humo { fill: #ffb0002e; }
+.coche .efecto .correa { stroke-dasharray: 7 6; stroke-width: 3.25px; }
+.coche .efecto .apagado { fill: #050d1ce6; stroke: none; }
+.coche .efecto .abierto { fill: #03122b; stroke: none; }
+.con-frenos-1 .elegida .pedal { display: none; } /* lo dibuja el efecto, en dos sitios */
+.coche .pasada path { stroke: var(--blanco); stroke-width: 2px; }
+
+.ver-todo { position: absolute; right: 14px; top: 12px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--blanco); border-radius: 9px; background: var(--azul); color: var(--blanco); }
+.ver-todo svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
