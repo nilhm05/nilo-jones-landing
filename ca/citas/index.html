@@ -34,7 +34,7 @@ a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}:focu
 /* el grano: una capa quieta por encima de todo, tan suave que solo se nota que el negro no es plano */
 body::after{content:"";position:fixed;inset:0;height:100lvh;z-index:90;pointer-events:none;background:url(../../assets/grano.png) 0 0/96px;opacity:.5}@media print{body::after{display:none}}
 /* la página de citas: la misma tinta que la portada, sin 3D */
-.barra{position:sticky;top:0;z-index:10;height:calc(var(--barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--m) 0;display:flex;align-items:center;justify-content:space-between;background:#0b0b0cf5}
+.barra{position:sticky;top:0;z-index:10;height:calc(var(--barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--m) 0;display:flex;align-items:center;justify-content:space-between;background:var(--n)}
 .marca{display:block;width:118px;flex:none;padding:12px 0}.marca svg{width:100%;height:auto;fill:var(--h)}
 h1,h2{font-size:var(--t1)}h3{font:900 1.25rem/1.15 Bitter,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
 ol,ul,dl{list-style:none;margin:0;padding:0}dd,dt{margin:0}
@@ -49,21 +49,21 @@ ol,ul,dl{list-style:none;margin:0;padding:0}dd,dt{margin:0}
 .hilo li{max-width:84%;padding:9px 13px;border-radius:16px 16px 16px 5px;background:#dcdad5;line-height:1.36;align-self:flex-start;text-wrap:pretty}
 .hilo .yo{align-self:flex-end;background:var(--n);color:var(--h);border-radius:16px 16px 5px 16px}
 .hilo .rato{align-self:center;background:none;padding:6px 0 2px;font-size:.875rem;color:#5b5a58}
-.hilo .nuevo{animation:sube 360ms var(--salir) both}@keyframes sube{from{opacity:0;transform:translateY(12px)}}
+.hilo .nuevo{animation:sube 320ms var(--salir) both}@keyframes sube{from{opacity:0;transform:translateY(12px)}}
 .puntos{display:flex;gap:5px;padding:14px!important}.puntos i{width:7px;height:7px;border-radius:50%;background:#0b0b0c;animation:late 900ms ease-in-out infinite}.puntos i:nth-child(2){animation-delay:150ms}.puntos i:nth-child(3){animation-delay:300ms}@keyframes late{0%,60%,100%{opacity:.25}30%{opacity:.9}}
 .opciones{display:flex;flex-wrap:wrap;gap:8px;min-height:46px}
 .opciones button{font:600 1rem/1.1 DM,sans-serif;color:var(--n);background:#fff;border:1.5px solid var(--n);border-radius:23px;min-height:46px;padding:0 15px;cursor:pointer;transition:transform 160ms var(--salir),background-color 160ms;animation:sube 300ms var(--salir) both}.opciones button:active{transform:scale(.96)}.chat :focus-visible{outline-color:var(--n)}
 @media(hover:hover) and (pointer:fine){.opciones button:hover{background:var(--n);color:var(--h)}}
 
 .agenda{padding:14px 0 0;scroll-margin-bottom:14px}.agenda .tapa{padding:0 4px 10px}.agenda .tapa span{color:#a3a2a0}
-.dia{display:grid;gap:6px;perspective:900px}
+.dia{display:grid;gap:6px}
 .dia li{position:relative;display:grid;grid-template-columns:86px 1fr;align-items:center;min-height:clamp(38px,5.6svh,46px);border-radius:9px;background:#1c1c1f;box-shadow:inset 0 1px 0 #ffffff24,0 5px 12px #000}
 .dia b{font:900 1.125rem/1 Bitter,Georgia,serif;letter-spacing:-.02em;text-align:center;font-variant-numeric:tabular-nums}.dia span{padding-left:16px;font-weight:600;border-left:2px solid #f1f0ed3d;line-height:1.9}
 .dia [data-h]{background:none;box-shadow:inset 0 0 0 1.5px #ffffff2e;color:#a3a2a0}.dia [data-h]>span{font-weight:400}
 /* la cita nueva: una ficha blanca que cae en su sitio y mueve un poco a las de al lado */
-.cita{position:absolute;inset:0;display:grid;grid-template-columns:86px 1fr auto;align-items:center;border-radius:9px;background:var(--h);color:var(--n);box-shadow:inset 0 -2px 0 #0b0b0c2b,0 8px 20px #000;transform-origin:0 50%;animation:cae 720ms both}.dia .cita>span{border-color:var(--n);font-weight:600}
-@keyframes cae{0%{transform:rotateY(-89deg);animation-timing-function:cubic-bezier(.55,0,.85,.4)}56%{transform:none;animation-timing-function:ease-out}70%{transform:rotateY(-9deg);animation-timing-function:ease-in}84%{transform:none}91%{transform:rotateY(-2.5deg)}100%{transform:none}}
-.cita.sale{animation:levanta 420ms cubic-bezier(.5,0,.8,.4) both}@keyframes levanta{to{transform:rotateY(-89deg)}}
+.cita{position:absolute;inset:0;display:grid;grid-template-columns:86px 1fr auto;align-items:center;border-radius:9px;background:var(--h);color:var(--n);box-shadow:inset 0 -2px 0 #0b0b0c2b,0 8px 20px #000;transform-origin:50% 0;backface-visibility:hidden;animation:cae 720ms both}.dia .cita>span{border-color:var(--n);font-weight:600}
+@keyframes cae{0%{transform:perspective(1400px) rotateX(89deg);animation-timing-function:cubic-bezier(.55,0,.85,.4)}56%{transform:none;animation-timing-function:ease-out}70%{transform:perspective(1400px) rotateX(16deg);animation-timing-function:ease-in}84%{transform:none}91%{transform:perspective(1400px) rotateX(5deg)}100%{transform:none}}
+.cita.sale{animation:levanta 420ms cubic-bezier(.5,0,.8,.4) both}@keyframes levanta{to{transform:perspective(1400px) rotateX(89deg)}}
 .golpe{animation:golpe 340ms 400ms ease-out}@keyframes golpe{35%{transform:translateY(var(--g1,2px)) rotate(.25deg)}}
 .vista{margin-right:12px;display:flex;align-items:center;gap:7px;font-size:.875rem;font-weight:600;animation:sube 300ms var(--salir) both}.vista::before{content:"";width:1.35em;height:1.35em;border-radius:50%;background:var(--n) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 14.500 4.200 4.200L20 10.500'/%3E%3C/svg%3E") center/100%}
 .total{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:14px;padding:0 4px}.total div{display:flex;flex-direction:column-reverse}.total dd{font:900 2.25rem/1 Bitter,Georgia,serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.total dt{font-size:.9375rem;color:var(--g);margin-top:4px}
@@ -71,8 +71,8 @@ ol,ul,dl{list-style:none;margin:0;padding:0}dd,dt{margin:0}
 
 /* ---- un jueves cualquiera: cuatro fichas que se van poniendo derechas al bajar */
 .jueves{padding:56px var(--m) 72px}.cabeza p{margin-top:12px;color:var(--g);max-width:30em}
-.fichas{display:grid;gap:12px;margin-top:30px;perspective:1100px}
-.fichas li{display:grid;grid-template-columns:104px 1fr;align-items:center;border-radius:16px;background:#1a1a1d;box-shadow:inset 0 1px 0 #ffffff26,0 14px 30px #000;padding:20px 0;transform-origin:0 50%;transform:rotateY(calc(var(--q,0)*-1deg))}
+.fichas{display:grid;gap:12px;margin-top:30px}
+.fichas li{display:grid;grid-template-columns:104px 1fr;align-items:center;border-radius:16px;background:#1a1a1d;box-shadow:inset 0 1px 0 #ffffff26,0 14px 30px #000;padding:20px 0;transform-origin:50% 100%;transform:perspective(900px) rotateX(calc(var(--q,0)*1deg))}
 .fichas b{font:900 1.625rem/1 Bitter,Georgia,serif;letter-spacing:-.03em;text-align:center;font-variant-numeric:tabular-nums}.fichas div{border-left:2.5px solid #f1f0ed38;padding:4px 18px}.fichas p{margin-top:7px;color:var(--g);line-height:1.42}
 .fichas li:last-child{background:var(--h);color:var(--n)}.fichas li:last-child div{border-color:var(--n)}.fichas li:last-child p{color:#4b4a49}
 
@@ -195,9 +195,9 @@ footer{margin-top:64px;padding-top:14px;border-top:1px solid #ffffff2b;display:f
 </section>
 
 <section class="fin">
-  <h2>El de veritat també contesta</h2>
-  <p>La barberia és inventada, però l’assistent és el de veritat. Se li pot demanar hora ara mateix, en castellà.</p>
-  <div class="acciones"><a class="boton" href="https://wa.me/34641223961?text=Hola%2C%20quiero%20reservar%20una%20cita">Demanar-li una cita de prova</a><a class="suelto" href="https://wa.me/34638124140?text=Hola%2C%20Nilo.%20M%E2%80%99interessen%20les%20cites%20per%20WhatsApp.%20El%20meu%20negoci%20%C3%A9s%20">Parlar amb nosaltres</a></div>
+  <h2>Ho mirem amb els teus horaris?</h2>
+  <p>Ens expliques quins serveis feu i a quines hores, i et diem com quedaria.</p>
+  <div class="acciones"><a class="boton" href="https://wa.me/34638124140?text=Hola%2C%20Nilo.%20M%E2%80%99agradaria%20veure%20com%20quedarien%20les%20cites%20per%20WhatsApp%20al%20meu%20negoci.%20%C3%89s%20">Explicar-nos-ho per WhatsApp</a></div>
   <footer><a href="../">Inici</a><a href="../aviso-legal/">Avís legal i privacitat</a><a href="../../citas/" lang="es" hreflang="es">Castellano</a><span>Barbería Nilo, els seus clients i la conversa són d’exemple.</span></footer>
 </section>
 </main>
@@ -211,9 +211,10 @@ const LIBRES=['17:20','18:00'],otra=h=>LIBRES.find(x=>x!==h),fila=h=>$(`.dia [da
 const espera=ms=>new Promise(r=>setTimeout(r,poco?Math.min(ms,250):ms));
 
 /* ---- la conversación */
-const pega=(clase,texto)=>{ const li=document.createElement('li'); li.className=clase; if(texto!==undefined) li.textContent=texto; hilo.append(li); hilo.scrollTo({top:hilo.scrollHeight,behavior:poco?'auto':'smooth'}); return li; };
+const mueve=f=>{ const L=[...hilo.children],A=L.map(l=>l.getBoundingClientRect().top),r=f(); hilo.scrollTop=hilo.scrollHeight; if(!poco) L.forEach((l,i)=>{ const d=l.isConnected?A[i]-l.getBoundingClientRect().top:0; if(Math.abs(d)>1) l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'}); }); return r; };
+const pega=(clase,texto,quita)=>mueve(()=>{ quita?.remove(); const li=document.createElement('li'); li.className=clase; if(texto!==undefined) li.textContent=texto; hilo.append(li); return li; });
 const yo=x=>pega('yo nuevo',x),rato=x=>pega('rato nuevo',x);
-async function dice(x,mio,ms=950){ const p=pega('puntos nuevo'); p.setAttribute('aria-label',TX.escribe); p.innerHTML='<i></i><i></i><i></i>'; await espera(ms); p.remove(); if(mio!==turno) return false; pega('nuevo',x); cuantos++; num.textContent=cuantos; num.classList.remove('suma'); void num.offsetWidth; num.classList.add('suma'); await espera(420); return mio===turno; }
+async function dice(x,mio,ms=950){ const p=pega('puntos nuevo'); p.setAttribute('aria-label',TX.escribe); p.innerHTML='<i></i><i></i><i></i>'; await espera(ms); if(mio!==turno){ p.remove(); return false; } pega('nuevo',x,p); cuantos++; num.textContent=cuantos; num.classList.remove('suma'); void num.offsetWidth; num.classList.add('suma'); await espera(420); return mio===turno; }
 let foco=false; function opciones(L){ ops.style.minHeight=''; ops.replaceChildren(...L.map(([x,f,di],i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=x; b.style.animationDelay=i*60+'ms'; b.onclick=()=>{ const mio=turno; foco=b.matches(':focus-visible'); ops.style.minHeight=ops.offsetHeight+'px'; ops.replaceChildren(); f(mio,di||x); }; return b; })); if(foco&&L.length) ops.firstChild.focus({preventScroll:true}); hilo.scrollTo({top:hilo.scrollHeight}); }
 
 /* ---- la agenda: la cita es una ficha blanca que cae */
@@ -234,7 +235,7 @@ function vuelve(){ turno++; $('.cita')?.remove(); hora=null; cuantos=1; num.text
 opciones(horas(true));
 
 /* ---- un jueves cualquiera: cada ficha se pone derecha cuando le toca */
-if(!poco){ const F=$$('.fichas li'),s=$('.fichas'); let pide=0; const pon=()=>{ pide=0; const r=s.getBoundingClientRect(),v=innerHeight,ancho=innerWidth>=1000; F.forEach((f,i)=>{ const q=ancho?(v*.98-r.top)/(v*.62)-i*.17:(v*.99-r.top-(f.offsetTop-F[0].offsetTop))/(v*.34),e=Math.max(0,Math.min(1,q)); f.style.setProperty('--q',((1-e)*(1-e)*84).toFixed(2)); }); }; const oye=()=>{ if(!pide) pide=requestAnimationFrame(pon); }; addEventListener('scroll',oye,{passive:true}); addEventListener('resize',oye); pon(); }
+if(!poco){ const F=$$('.fichas li'),s=$('.fichas'); let pide=0; const pon=()=>{ pide=0; const r=s.getBoundingClientRect(),v=innerHeight,ancho=innerWidth>=1000; F.forEach((f,i)=>{ const q=ancho?(v*.98-r.top)/(v*.62)-i*.17:(v*.99-r.top-(f.offsetTop-F[0].offsetTop))/(v*.34),e=Math.max(0,Math.min(1,q)); f.style.setProperty('--q',((1-e)*(1-e)*72).toFixed(2)); }); }; const oye=()=>{ if(!pide) pide=requestAnimationFrame(pon); }; addEventListener('scroll',oye,{passive:true}); addEventListener('resize',oye); pon(); }
 window.__c={vuelve};
 })();
 

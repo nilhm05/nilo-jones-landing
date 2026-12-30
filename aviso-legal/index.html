@@ -34,7 +34,7 @@ a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}:focu
 .chico{background:none;color:var(--h);box-shadow:inset 0 0 0 1.5px #ffffff70;min-height:44px;padding:0 18px;font-size:1rem}
 /* el grano: una capa quieta por encima de todo, tan suave que solo se nota que el negro no es plano */
 body::after{content:"";position:fixed;inset:0;height:100lvh;z-index:90;pointer-events:none;background:url(../assets/grano.png) 0 0/96px;opacity:.5}@media print{body::after{display:none}}
-.barra{position:sticky;top:0;z-index:10;height:calc(var(--barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--m) 0;display:flex;align-items:center;justify-content:space-between;background:#0b0b0cf5}
+.barra{position:sticky;top:0;z-index:10;height:calc(var(--barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--m) 0;display:flex;align-items:center;justify-content:space-between;background:var(--n)}
 .marca{display:block;width:118px;flex:none;padding:12px 0}.marca svg{width:100%;height:auto;fill:var(--h)}
 main{max-width:920px;margin:0 auto;padding:28px 12px max(24px,env(safe-area-inset-bottom))}h1{font-size:clamp(2rem,8.4vw,3.4rem);padding:0 12px}
 .papel{background:var(--h);color:var(--n);border-radius:28px;margin-top:26px;padding:12px 24px}.papel :focus-visible{outline-color:var(--n)}
