@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Esta página no está. Nilo Jones</title><link rel="icon" href="/assets/icono.svg">
+<style>@font-face{font-family:Bitter;font-weight:900;font-display:swap;src:url(/assets/bitter900.woff)}@font-face{font-family:Taller;font-weight:700;font-display:swap;src:url(/assets/overpass.woff)}@font-face{font-family:Taller;font-weight:400;font-display:swap;src:url(/assets/overpass500.woff)}@font-face{font-family:DM;font-weight:400;font-display:swap;src:url(/assets/dm400.woff)}@font-face{font-family:DM;font-weight:600;font-display:swap;src:url(/assets/dm600.woff)}
+:root{--t1:clamp(1.9rem,8.4vw,2.35rem);--n:#0b0b0c;--h:#f1f0ed;--g:#c6c5c2;--salir:cubic-bezier(.23,1,.32,1);--barra:56px;--m:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}html{background:var(--n);-webkit-text-size-adjust:100%;color-scheme:dark;scroll-padding-top:70px}
+body{margin:0;color:var(--h);font:400 1.0625rem/1.5 DM,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2{font-family:Bitter,Georgia,serif;font-weight:900;letter-spacing:-.025em;line-height:1.08;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}b{font-weight:600}a{color:inherit}img,svg{display:block}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
+.saltar{position:fixed;z-index:20;left:12px;top:-80px;background:var(--h);color:var(--n);padding:12px 18px;border-radius:6px}.saltar:focus{top:12px}
+.boton{display:inline-grid;place-items:center;min-height:52px;padding:0 24px;border-radius:6px;background:var(--h);color:var(--n);font-weight:600;text-decoration:none;transition:transform 160ms var(--salir),background-color 160ms}.boton:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.boton:hover{background:#fff}.chico:hover{background:#ffffff1f}}
+.chico{background:none;color:var(--h);box-shadow:inset 0 0 0 1.5px #ffffff70;min-height:44px;padding:0 18px;font-size:1rem}
+/* el grano: una capa quieta por encima de todo, tan suave que solo se nota que el negro no es plano */
+body::after{content:"";position:fixed;inset:0;height:100lvh;z-index:90;pointer-events:none;background:url(/assets/grano.png) 0 0/96px;opacity:.5}@media print{body::after{display:none}}
+
+body{min-height:100svh;display:grid;align-content:center;justify-items:start;gap:20px;padding:40px var(--m)}h1{font-size:clamp(2.6rem,9vw,5rem)}p{color:var(--g)}
+.caida{width:176px;height:88px;border-radius:9px;margin-bottom:12px;background:radial-gradient(circle at 25% 50%,var(--n) 7px,#0000 8px),linear-gradient(var(--n),var(--n)) 50% 50%/3px 70% no-repeat,var(--h)}</style></head>
+<body><i class="caida" aria-hidden="true"></i><h1>Esta ficha se ha caído</h1><p>La página que buscas no está o ha cambiado de sitio.</p><a class="boton" href="/">Ir a la portada</a></body></html>
